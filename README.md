@@ -10,16 +10,22 @@ The assignment is in `docs/`, the implementation plan in `docs/PLAN.md`.
 ```
 main.py              CLI entry point (scrape | analyze | deck)
 src/
-  config.py          paths and constants
-  collect.py         Task 1  routes each URL to a collector, writes raw_comments.csv
-  youtube.py         YouTube Data API v3 collector
-  reddit.py          Reddit collector (PRAW)
-  scraper.py         optional Facebook browser scraper (Playwright, opt-in)
-  translate.py       Google Translate to English, cached
-  preprocess.py      Task 2  cleaning, tokenization, stopwords, lemmatization
-  lexicon.py         Task 3  VADER / TextBlob / AFINN, labels, chart
-  ml.py              Task 4  TF-IDF + LR / NB, metrics, confusion matrix
-  deck.py            Task 6  PowerPoint
+  config.py          paths and constants (shared)
+  collection/        Task 1  get the data
+    collect.py         routes each URL to a collector, writes raw_comments.csv
+    youtube.py         YouTube Data API v3 collector
+    reddit.py          Reddit collector (PRAW)
+    scraper.py         optional Facebook browser scraper (Playwright, opt-in)
+  preprocessing/     Task 2  prepare the text
+    translate.py       Google Translate to English, cached
+    preprocess.py      load raw, cleaning, tokenization, stopwords, lemmatization
+  analysis/          Tasks 3-4  sentiment
+    lexicon.py         VADER / TextBlob / AFINN, labels, chart
+    ml.py              TF-IDF + LR / NB, metrics, confusion matrix
+  reporting/         Tasks 5-6  outputs
+    visualize_more.py  extra charts
+    deck.py            PowerPoint
+  scripts/           one-off scrape/inspect helpers and synthetic demo data (not part of the pipeline)
 data/posts.csv       INPUT: url[,platform] per row
 data/comments_sheet.csv  group sheet: all comments + `Comment Text EN` (=GOOGLETRANSLATE in Google Sheets)
 data/raw/            raw_comments.csv (text, timestamp, reactions, platform, source)
@@ -53,9 +59,9 @@ python3 -m venv .venv
 1. **Quick Test / Seed Data (Optional):**
    ```powershell
    # Windows:
-   .\.venv\Scripts\python -m src.seed_data
+   .\.venv\Scripts\python -m src.scripts.seed_data
    # macOS/Linux:
-   .venv/bin/python -m src.seed_data
+   .venv/bin/python -m src.scripts.seed_data
    ```
 
 2. **Collection (Task 1):**
@@ -96,7 +102,7 @@ python3 -m venv .venv
 - Public content only, read-only, no interaction. Only text, date and like/reaction count are stored; author fields are never read.
 - ML labels are the lexicon consensus (no hand labels), so ML accuracy measures imitation of the lexicons.
 - Non-English comments are machine-translated before the lexicons run; this adds noise.
-- How the current dataset was collected: YouTube with `youtube-comment-downloader`, Reddit and Facebook with a Playwright browser (the one-off `src/scrape_*.py` / `src/master_scrape.py` scripts). These are not official APIs. `main.py scrape` is the official-API route (YouTube Data API, PRAW) and needs keys in `secrets/.env`.
+- How the current dataset was collected: YouTube with `youtube-comment-downloader`, Reddit and Facebook with a Playwright browser (the one-off `src/scripts/scrape_*.py` / `src/scripts/master_scrape.py` scripts). These are not official APIs. `main.py scrape` is the official-API route (YouTube Data API, PRAW) and needs keys in `secrets/.env`.
 - Facebook has no official API for other pages' comments; scraping it while logged in is against Facebook's terms and can lock the account.
 - `@handles` are stripped from every comment (`main.py import-sheet`). One YouTube video supplies about 45% of the comments, and many comments react to the video rather than to prices.
 - Translation uses the official Google Cloud Translation API when `GOOGLE_TRANSLATE_API_KEY` is set, else the free endpoint; the run aborts if translation fails rather than scoring untranslated text.

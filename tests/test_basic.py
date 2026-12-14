@@ -2,9 +2,9 @@ import tempfile
 from pathlib import Path
 
 """Run: .venv/bin/python -m tests.test_basic"""
-from src.lexicon import consensus, to_label
-from src.preprocess import clean
-from src.scraper import fb_cookies
+from src.analysis.lexicon import consensus, to_label
+from src.preprocessing.preprocess import clean
+from src.collection.scraper import fb_cookies
 
 
 def test_clean():

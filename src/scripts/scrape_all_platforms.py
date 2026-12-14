@@ -18,8 +18,8 @@ from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 from playwright.sync_api import sync_playwright
 
 from src import config
-from src.scraper import fb_cookies, scrape_post
-from src.fb_urls import FACEBOOK_URLS
+from src.collection.scraper import fb_cookies, scrape_post
+from src.scripts.fb_urls import FACEBOOK_URLS
 
 KEYWORD_LIST = [
     "inflation", "bilihin", "presyo", "bigas", "gasolina", "fuel", "pamasahe",

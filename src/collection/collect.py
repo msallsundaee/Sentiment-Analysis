@@ -5,7 +5,8 @@ import json
 import re
 import time
 
-from src import config, reddit, scraper, youtube
+from src import config
+from src.collection import reddit, scraper, youtube
 
 FIELDS = ["text", "timestamp", "reactions", "platform", "source_post", "collected_at"]
 API = {"youtube": youtube.fetch, "reddit": reddit.fetch}

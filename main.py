@@ -9,7 +9,9 @@ import argparse
 
 
 def analyze():
-    from src import config, lexicon, ml, preprocess, translate
+    from src import config
+    from src.analysis import lexicon, ml
+    from src.preprocessing import preprocess, translate
     df = preprocess.load_raw()
     df["text_en"] = translate.translate_all(df.text.tolist())
     df["cleaned"] = df.text_en.map(preprocess.clean)
@@ -19,9 +21,9 @@ def analyze():
     lexicon.plot_distribution(df)
     print(ml.run(df))
     if config.SHEET.exists():
-        from src import collect
+        from src.collection import collect
         collect.sync_sheet(df)
-    from src import visualize_more
+    from src.reporting import visualize_more
     visualize_more.plot_all()
 
 
@@ -38,15 +40,15 @@ def main():
     dk.add_argument("--instructor", default="________")
     a = ap.parse_args()
     if a.cmd == "scrape":
-        from src import collect
+        from src.collection import collect
         collect.run(a.limit, a.facebook)
     elif a.cmd == "import-sheet":
-        from src import collect
+        from src.collection import collect
         collect.import_sheet()
     elif a.cmd == "analyze":
         analyze()
     else:
-        from src import deck
+        from src.reporting import deck
         print("saved deck,", deck.build(a.section, a.instructor), "slides")
 
 

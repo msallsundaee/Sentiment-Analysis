@@ -1212,8 +1212,8 @@
           <div class="mini-card">
             <h3>Two Collection Routes in This Repo</h3>
             <ul>
-              <li><strong>Actual Dataset Scripts:</strong> <span class="inline-code">src/fill_sheet.py</span> / <span class="inline-code">src/master_scrape.py</span> used <span class="inline-code">youtube-comment-downloader</span> + Playwright browser to fill <span class="inline-code">data/comments_sheet.csv</span>.</li>
-              <li><strong>Official API Route (<span class="inline-code">main.py scrape</span>):</strong> <span class="inline-code">src/youtube.py</span> (YouTube Data API v3), <span class="inline-code">src/reddit.py</span> (PRAW), and opt-in <span class="inline-code">src/scraper.py</span> (Playwright Facebook reader).</li>
+              <li><strong>Actual Dataset Scripts:</strong> <span class="inline-code">src/scripts/fill_sheet.py</span> / <span class="inline-code">src/scripts/master_scrape.py</span> used <span class="inline-code">youtube-comment-downloader</span> + Playwright browser to fill <span class="inline-code">data/comments_sheet.csv</span>.</li>
+              <li><strong>Official API Route (<span class="inline-code">main.py scrape</span>):</strong> <span class="inline-code">src/collection/youtube.py</span> (YouTube Data API v3), <span class="inline-code">src/collection/reddit.py</span> (PRAW), and opt-in <span class="inline-code">src/collection/scraper.py</span> (Playwright Facebook reader).</li>
             </ul>
           </div>
           <div class="mini-card">
@@ -1221,7 +1221,7 @@
             <ul>
               <li>Public posts &amp; videos only; strictly read-only (no likes, replies, or posting).</li>
               <li>Author usernames, profile links, and photos are <strong>never read or stored</strong>.</li>
-              <li><span class="inline-code">EXTRACT_JS</span> (<span class="inline-code">src/scraper.py:32</span>) deletes all <span class="inline-code">&lt;a&gt;</span> tags before reading text.</li>
+              <li><span class="inline-code">EXTRACT_JS</span> (<span class="inline-code">src/collection/scraper.py:32</span>) deletes all <span class="inline-code">&lt;a&gt;</span> tags before reading text.</li>
               <li><span class="inline-code">fb_cookies()</span> filters strictly for <span class="inline-code">.facebook.com</span> cookies (proven in <span class="inline-code">tests/test_basic.py:20-26</span>); <span class="inline-code">secrets/</span> is gitignored.</li>
             </ul>
           </div>
@@ -1229,18 +1229,18 @@
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span class="code-loc"><span>src/collect.py &amp; src/scraper.py</span><span class="code-lines-badge">Anonymization &amp; Cookie Isolation</span></span>
-            <button class="copy-btn" type="button" data-copy="src/collect.py:50-85">Copy path</button>
+            <span class="code-loc"><span>src/collection/collect.py &amp; src/collection/scraper.py</span><span class="code-lines-badge">Anonymization &amp; Cookie Isolation</span></span>
+            <button class="copy-btn" type="button" data-copy="src/collection/collect.py:50-85">Copy path</button>
           </div>
-          <pre class="code-pre"><code><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/collect.py</span> — strip @handles from YouTube/FB replies &amp; import sheet translations</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc">HANDLE = re.<span class="tok-fn">compile</span>(<span class="tok-str">r"@[\w.\-]+"</span>)</span></div><div class="code-line"><span class="ln">59</span><span class="lc">strip = <span class="tok-kw">lambda</span> t: re.<span class="tok-fn">sub</span>(<span class="tok-str">r"\s+"</span>, <span class="tok-str">" "</span>, HANDLE.<span class="tok-fn">sub</span>(<span class="tok-str">""</span>, t)).<span class="tok-fn">strip</span>()</span></div><div class="code-line"><span class="ln">31</span><span class="lc"><span class="tok-com"># src/scraper.py (EXTRACT_JS)</span> — drop &lt;a&gt; links so profile names &amp; @mentions never enter text</span></div><div class="code-line hl"><span class="ln">32</span><span class="lc">c.<span class="tok-fn">querySelectorAll</span>(<span class="tok-str">'a'</span>).<span class="tok-fn">forEach</span>(x =&gt; x.<span class="tok-fn">remove</span>());</span></div><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/scraper.py (fb_cookies)</span> — ignore non-Facebook cookies in secrets/cookies.txt</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc"><span class="tok-kw">if</span> <span class="tok-fn">len</span>(p) == <span class="tok-num">7</span> <span class="tok-kw">and</span> p[<span class="tok-num">0</span>].<span class="tok-fn">endswith</span>(<span class="tok-str">"facebook.com"</span>): ...</span></div></code></pre>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/collection/collect.py</span> — strip @handles from YouTube/FB replies &amp; import sheet translations</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc">HANDLE = re.<span class="tok-fn">compile</span>(<span class="tok-str">r"@[\w.\-]+"</span>)</span></div><div class="code-line"><span class="ln">59</span><span class="lc">strip = <span class="tok-kw">lambda</span> t: re.<span class="tok-fn">sub</span>(<span class="tok-str">r"\s+"</span>, <span class="tok-str">" "</span>, HANDLE.<span class="tok-fn">sub</span>(<span class="tok-str">""</span>, t)).<span class="tok-fn">strip</span>()</span></div><div class="code-line"><span class="ln">31</span><span class="lc"><span class="tok-com"># src/collection/scraper.py (EXTRACT_JS)</span> — drop &lt;a&gt; links so profile names &amp; @mentions never enter text</span></div><div class="code-line hl"><span class="ln">32</span><span class="lc">c.<span class="tok-fn">querySelectorAll</span>(<span class="tok-str">'a'</span>).<span class="tok-fn">forEach</span>(x =&gt; x.<span class="tok-fn">remove</span>());</span></div><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/collection/scraper.py (fb_cookies)</span> — ignore non-Facebook cookies in secrets/cookies.txt</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc"><span class="tok-kw">if</span> <span class="tok-fn">len</span>(p) == <span class="tok-num">7</span> <span class="tok-kw">and</span> p[<span class="tok-num">0</span>].<span class="tok-fn">endswith</span>(<span class="tok-str">"facebook.com"</span>): ...</span></div></code></pre>
         </div>
 
         <div class="where-box">
           <span class="where-label">Where to find it:</span>
-          <button class="loc-chip" type="button" data-copy="src/collect.py:14-88">src/collect.py:14-88</button>
-          <button class="loc-chip" type="button" data-copy="src/youtube.py:16-30">src/youtube.py:16-30</button>
-          <button class="loc-chip" type="button" data-copy="src/reddit.py:9-21">src/reddit.py:9-21</button>
-          <button class="loc-chip" type="button" data-copy="src/scraper.py:21-56">src/scraper.py:21-56</button>
+          <button class="loc-chip" type="button" data-copy="src/collection/collect.py:14-88">src/collection/collect.py:14-88</button>
+          <button class="loc-chip" type="button" data-copy="src/collection/youtube.py:16-30">src/collection/youtube.py:16-30</button>
+          <button class="loc-chip" type="button" data-copy="src/collection/reddit.py:9-21">src/collection/reddit.py:9-21</button>
+          <button class="loc-chip" type="button" data-copy="src/collection/scraper.py:21-56">src/collection/scraper.py:21-56</button>
           <button class="loc-chip" type="button" data-copy="data/posts.csv">data/posts.csv</button>
         </div>
       </section>
@@ -1282,30 +1282,30 @@
           <div class="mini-card">
             <h3>Translation (<span class="inline-code">383</span> comments changed)</h3>
             <p>
-              VADER, TextBlob, and AFINN only read English. Every row ran through Google Translate (<span class="inline-code">=GOOGLETRANSLATE</span> cached in <span class="inline-code">translations.json</span> by <span class="inline-code">import_sheet()</span>, with <span class="inline-code">src/translate.py</span> API/throttled fallback that aborts loudly on failure). Impact: Neutral dropped from <strong>43% &rarr; 35.0%</strong> (<span class="inline-code">analysis.md:75</span>).
+              VADER, TextBlob, and AFINN only read English. Every row ran through Google Translate (<span class="inline-code">=GOOGLETRANSLATE</span> cached in <span class="inline-code">translations.json</span> by <span class="inline-code">import_sheet()</span>, with <span class="inline-code">src/preprocessing/translate.py</span> API/throttled fallback that aborts loudly on failure). Impact: Neutral dropped from <strong>43% &rarr; 35.0%</strong> (<span class="inline-code">analysis.md:75</span>).
             </p>
           </div>
           <div class="mini-card">
             <h3>Cleaning, Tokenization &amp; Lemmatization</h3>
             <p>
-              <span class="inline-code">src/preprocess.py:25-29</span> lowercases text, strips URLs (<span class="inline-code">http\S+|www\.\S+</span>), strips punctuation, drops digits &amp; emojis (<span class="inline-code">[^a-z\s]</span>), tokenizes with NLTK <span class="inline-code">word_tokenize</span>, removes English stopwords + 1-char tokens, and lemmatizes with <span class="inline-code">WordNetLemmatizer</span>. (Note: <span class="inline-code">html.unescape()</span> runs on page titles during scraping in <span class="inline-code">fill_sheet.py:81</span>.)
+              <span class="inline-code">src/preprocessing/preprocess.py:25-29</span> lowercases text, strips URLs (<span class="inline-code">http\S+|www\.\S+</span>), strips punctuation, drops digits &amp; emojis (<span class="inline-code">[^a-z\s]</span>), tokenizes with NLTK <span class="inline-code">word_tokenize</span>, removes English stopwords + 1-char tokens, and lemmatizes with <span class="inline-code">WordNetLemmatizer</span>. (Note: <span class="inline-code">html.unescape()</span> runs on page titles during scraping in <span class="inline-code">fill_sheet.py:81</span>.)
             </p>
           </div>
         </div>
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span class="code-loc"><span>src/preprocess.py</span><span class="code-lines-badge">Lines 22–29 (Core Cleaning Pipeline)</span></span>
-            <button class="copy-btn" type="button" data-copy="src/preprocess.py:22-29">Copy path</button>
+            <span class="code-loc"><span>src/preprocessing/preprocess.py</span><span class="code-lines-badge">Lines 22–29 (Core Cleaning Pipeline)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/preprocessing/preprocess.py:22-29">Copy path</button>
           </div>
           <pre class="code-pre"><code><div class="code-line"><span class="ln">22</span><span class="lc">_STOP, _LEM = <span class="tok-fn">set</span>(stopwords.<span class="tok-fn">words</span>(<span class="tok-str">"english"</span>)), <span class="tok-fn">WordNetLemmatizer</span>()</span></div><div class="code-line"><span class="ln">25</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">clean</span>(text):</span></div><div class="code-line hl"><span class="ln">26</span><span class="lc">    t = re.<span class="tok-fn">sub</span>(<span class="tok-str">r"http\S+|www\.\S+"</span>, <span class="tok-str">" "</span>, text.<span class="tok-fn">lower</span>())</span></div><div class="code-line hl"><span class="ln">27</span><span class="lc">    t = t.<span class="tok-fn">translate</span>(str.<span class="tok-fn">maketrans</span>(<span class="tok-str">""</span>, <span class="tok-str">""</span>, string.punctuation))</span></div><div class="code-line hl"><span class="ln">28</span><span class="lc">    t = re.<span class="tok-fn">sub</span>(<span class="tok-str">r"[^a-z\s]"</span>, <span class="tok-str">" "</span>, t)  <span class="tok-com"># drops digits and emojis</span></span></div><div class="code-line hl"><span class="ln">29</span><span class="lc">    <span class="tok-kw">return</span> <span class="tok-str">" "</span>.<span class="tok-fn">join</span>(_LEM.<span class="tok-fn">lemmatize</span>(w) <span class="tok-kw">for</span> w <span class="tok-kw">in</span> <span class="tok-fn">word_tokenize</span>(t) <span class="tok-kw">if</span> w <span class="tok-kw">not in</span> _STOP <span class="tok-kw">and</span> <span class="tok-fn">len</span>(w) &gt; <span class="tok-num">1</span>)</span></div></code></pre>
         </div>
 
         <div class="where-box">
           <span class="where-label">Where to find it:</span>
-          <button class="loc-chip" type="button" data-copy="src/preprocess.py:12-41">src/preprocess.py:12-41</button>
-          <button class="loc-chip" type="button" data-copy="src/translate.py:10-65">src/translate.py:10-65</button>
-          <button class="loc-chip" type="button" data-copy="src/fill_sheet.py:27-64">src/fill_sheet.py:27-64</button>
+          <button class="loc-chip" type="button" data-copy="src/preprocessing/preprocess.py:12-41">src/preprocessing/preprocess.py:12-41</button>
+          <button class="loc-chip" type="button" data-copy="src/preprocessing/translate.py:10-65">src/preprocessing/translate.py:10-65</button>
+          <button class="loc-chip" type="button" data-copy="src/scripts/fill_sheet.py:27-64">src/scripts/fill_sheet.py:27-64</button>
           <button class="loc-chip" type="button" data-copy="tests/test_basic.py:10-11">tests/test_basic.py:10-11</button>
           <button class="loc-chip" type="button" data-copy="data/processed/cleaned_comments.csv">data/processed/cleaned_comments.csv</button>
         </div>
@@ -1384,15 +1384,15 @@
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span class="code-loc"><span>src/lexicon.py</span><span class="code-lines-badge">Lines 12–35 (Scoring &amp; Consensus)</span></span>
-            <button class="copy-btn" type="button" data-copy="src/lexicon.py:12-35">Copy path</button>
+            <span class="code-loc"><span>src/analysis/lexicon.py</span><span class="code-lines-badge">Lines 12–35 (Scoring &amp; Consensus)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/analysis/lexicon.py:12-35">Copy path</button>
           </div>
           <pre class="code-pre"><code><div class="code-line"><span class="ln">12</span><span class="lc">LEXICONS = [<span class="tok-str">"vader"</span>, <span class="tok-str">"textblob"</span>, <span class="tok-str">"afinn"</span>]</span></div><div class="code-line"><span class="ln">15</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">to_label</span>(score, cut):</span></div><div class="code-line"><span class="ln">16</span><span class="lc">    <span class="tok-kw">return</span> <span class="tok-str">"positive"</span> <span class="tok-kw">if</span> score &gt;= cut <span class="tok-kw">else</span> <span class="tok-str">"negative"</span> <span class="tok-kw">if</span> score &lt;= -cut <span class="tok-kw">else</span> <span class="tok-str">"neutral"</span></span></div><div class="code-line"><span class="ln">19</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">consensus</span>(labels):</span></div><div class="code-line hl"><span class="ln">21</span><span class="lc">    top = <span class="tok-fn">max</span>(<span class="tok-fn">set</span>(labels), key=labels.count)</span></div><div class="code-line hl"><span class="ln">22</span><span class="lc">    <span class="tok-kw">return</span> top <span class="tok-kw">if</span> labels.<span class="tok-fn">count</span>(top) &gt; <span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-str">"neutral"</span>  <span class="tok-com"># 3-way tie -&gt; neutral</span></span></div><div class="code-line"><span class="ln">25</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">score</span>(df, col=<span class="tok-str">"text_en"</span>):</span></div><div class="code-line"><span class="ln">28</span><span class="lc">    vader, afinn = <span class="tok-fn">SentimentIntensityAnalyzer</span>(), <span class="tok-fn">Afinn</span>()</span></div><div class="code-line"><span class="ln">29</span><span class="lc">    df[<span class="tok-str">"vader"</span>] = df[col].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> t: vader.<span class="tok-fn">polarity_scores</span>(t)[<span class="tok-str">"compound"</span>])</span></div><div class="code-line"><span class="ln">30</span><span class="lc">    df[<span class="tok-str">"textblob"</span>] = df[col].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> t: <span class="tok-fn">TextBlob</span>(t).sentiment.polarity)</span></div><div class="code-line"><span class="ln">31</span><span class="lc">    df[<span class="tok-str">"afinn"</span>] = df[col].<span class="tok-fn">map</span>(afinn.score)</span></div><div class="code-line hl"><span class="ln">32</span><span class="lc">    <span class="tok-kw">for</span> m, cut <span class="tok-kw">in</span> [(<span class="tok-str">"vader"</span>, <span class="tok-num">0.05</span>), (<span class="tok-str">"textblob"</span>, <span class="tok-num">0.05</span>), (<span class="tok-str">"afinn"</span>, <span class="tok-num">1</span>)]:</span></div><div class="code-line"><span class="ln">33</span><span class="lc">        df[<span class="tok-str">f"{m}_label"</span>] = df[m].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> s: <span class="tok-fn">to_label</span>(s, cut))</span></div><div class="code-line"><span class="ln">34</span><span class="lc">    df[<span class="tok-str">"label"</span>] = [<span class="tok-fn">consensus</span>(<span class="tok-fn">list</span>(r)) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> df[[<span class="tok-str">f"{m}_label"</span> <span class="tok-kw">for</span> m <span class="tok-kw">in</span> LEXICONS]].<span class="tok-fn">itertuples</span>(index=<span class="tok-kw">False</span>)]</span></div><div class="code-line"><span class="ln">35</span><span class="lc">    <span class="tok-kw">return</span> df</span></div></code></pre>
         </div>
 
         <div class="where-box">
           <span class="where-label">Where to find it:</span>
-          <button class="loc-chip" type="button" data-copy="src/lexicon.py:12-48">src/lexicon.py:12-48</button>
+          <button class="loc-chip" type="button" data-copy="src/analysis/lexicon.py:12-48">src/analysis/lexicon.py:12-48</button>
           <button class="loc-chip" type="button" data-copy="data/processed/lexicon_results.csv">data/processed/lexicon_results.csv</button>
           <button class="loc-chip" type="button" data-copy="results/figures/sentiment_distribution.png">results/figures/sentiment_distribution.png</button>
           <button class="loc-chip" type="button" data-copy="results/figures/lexicon_density_comparison.png">results/figures/lexicon_density_comparison.png</button>
@@ -1427,15 +1427,15 @@
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span class="code-loc"><span>src/ml.py</span><span class="code-lines-badge">Lines 22–49 (TF-IDF, Train/Test Split &amp; Evaluation)</span></span>
-            <button class="copy-btn" type="button" data-copy="src/ml.py:22-49">Copy path</button>
+            <span class="code-loc"><span>src/analysis/ml.py</span><span class="code-lines-badge">Lines 22–49 (TF-IDF, Train/Test Split &amp; Evaluation)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/analysis/ml.py:22-49">Copy path</button>
           </div>
           <pre class="code-pre"><code><div class="code-line"><span class="ln">22</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">run</span>(df, col=<span class="tok-str">"text_en"</span>):</span></div><div class="code-line hl"><span class="ln">24</span><span class="lc">    Xtr, Xte, ytr, yte = <span class="tok-fn">train_test_split</span>(df[col], df.label, test_size=<span class="tok-num">0.2</span>, random_state=<span class="tok-num">42</span>, stratify=df.label)</span></div><div class="code-line hl"><span class="ln">25</span><span class="lc">    vec = <span class="tok-fn">TfidfVectorizer</span>(ngram_range=(<span class="tok-num">1</span>, <span class="tok-num">2</span>), min_df=<span class="tok-num">2</span>, stop_words=<span class="tok-str">"english"</span>)  <span class="tok-com"># 2,427 features</span></span></div><div class="code-line"><span class="ln">26</span><span class="lc">    A, B = vec.<span class="tok-fn">fit_transform</span>(Xtr), vec.<span class="tok-fn">transform</span>(Xte)</span></div><div class="code-line hl"><span class="ln">28</span><span class="lc">    <span class="tok-kw">for</span> name, model <span class="tok-kw">in</span> [(<span class="tok-str">"LogisticRegression"</span>, <span class="tok-fn">LogisticRegression</span>(max_iter=<span class="tok-num">1000</span>, class_weight=<span class="tok-str">"balanced"</span>)),</span></div><div class="code-line"><span class="ln">29</span><span class="lc">                        (<span class="tok-str">"NaiveBayes"</span>, <span class="tok-fn">MultinomialNB</span>())]:</span></div><div class="code-line"><span class="ln">30</span><span class="lc">        pred = model.<span class="tok-fn">fit</span>(A, ytr).<span class="tok-fn">predict</span>(B)</span></div><div class="code-line"><span class="ln">32</span><span class="lc">        metrics[name] = <span class="tok-fn">classification_report</span>(yte, pred, output_dict=<span class="tok-kw">True</span>, **kw)</span></div><div class="code-line"><span class="ln">43</span><span class="lc">    shutil.<span class="tok-fn">copy</span>(config.FIGURES / <span class="tok-str">f"confusion_matrix_{best[1]}.png"</span>, config.FIGURES / <span class="tok-str">"confusion_matrix.png"</span>)</span></div></code></pre>
         </div>
 
         <div class="where-box">
           <span class="where-label">Where to find it:</span>
-          <button class="loc-chip" type="button" data-copy="src/ml.py:22-49">src/ml.py:22-49</button>
+          <button class="loc-chip" type="button" data-copy="src/analysis/ml.py:22-49">src/analysis/ml.py:22-49</button>
           <button class="loc-chip" type="button" data-copy="results/ml_results.txt">results/ml_results.txt</button>
           <button class="loc-chip" type="button" data-copy="results/ml_metrics.json">results/ml_metrics.json</button>
           <button class="loc-chip" type="button" data-copy="results/figures/confusion_matrix.png">results/figures/confusion_matrix.png</button>
@@ -1482,7 +1482,7 @@
           <div class="mini-card">
             <h3>Top Price Keywords (397 of 1,505 Matched)</h3>
             <p style="margin-bottom: 10px;">
-              <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collect.py:90-101</span>) blanks out false default <span class="inline-code">'bilihin'</span> tags if the word is not actually in the comment, leaving <strong>397</strong> verified keyword matches:
+              <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collection/collect.py:90-101</span>) blanks out false default <span class="inline-code">'bilihin'</span> tags if the word is not actually in the comment, leaving <strong>397</strong> verified keyword matches:
             </p>
             <div class="kw-bar-wrap"><span class="kw-name">inflation</span><div class="kw-track"><div class="kw-fill" style="width: 100%;"></div></div><span class="kw-val">126</span></div>
             <div class="kw-bar-wrap"><span class="kw-name">food</span><div class="kw-track"><div class="kw-fill" style="width: 38%;"></div></div><span class="kw-val">48</span></div>
@@ -1508,8 +1508,8 @@
         <div class="where-box">
           <span class="where-label">Where to find it:</span>
           <button class="loc-chip" type="button" data-copy="results/analysis.md:1-96">results/analysis.md</button>
-          <button class="loc-chip" type="button" data-copy="src/collect.py:90-101">src/collect.py:90-101 (sync_sheet)</button>
-          <button class="loc-chip" type="button" data-copy="src/visualize_more.py:29-91">src/visualize_more.py:29-91</button>
+          <button class="loc-chip" type="button" data-copy="src/collection/collect.py:90-101">src/collection/collect.py:90-101 (sync_sheet)</button>
+          <button class="loc-chip" type="button" data-copy="src/reporting/visualize_more.py:29-91">src/reporting/visualize_more.py:29-91</button>
           <button class="loc-chip" type="button" data-copy="results/figures/platform_sentiment_breakdown.png">results/figures/platform_sentiment_breakdown.png</button>
           <button class="loc-chip" type="button" data-copy="results/figures/keyword_sentiment_analysis.png">results/figures/keyword_sentiment_analysis.png</button>
         </div>
@@ -1525,7 +1525,7 @@
         </div>
 
         <p>
-          Nothing on our 11 presentation slides is typed by hand. <span class="inline-code">src/deck.py</span> reads <span class="inline-code">lexicon_results.csv</span>, <span class="inline-code">ml_metrics.json</span>, <span class="inline-code">raw_comments.csv</span>, and <span class="inline-code">comments_sheet.csv</span> at build time, computes every percentage and count dynamically, embeds the generated PNG figures, and saves <span class="inline-code">results/Sentiment_Analysis_Inflation.pptx</span>.
+          Nothing on our 11 presentation slides is typed by hand. <span class="inline-code">src/reporting/deck.py</span> reads <span class="inline-code">lexicon_results.csv</span>, <span class="inline-code">ml_metrics.json</span>, <span class="inline-code">raw_comments.csv</span>, and <span class="inline-code">comments_sheet.csv</span> at build time, computes every percentage and count dynamically, embeds the generated PNG figures, and saves <span class="inline-code">results/Sentiment_Analysis_Inflation.pptx</span>.
         </p>
 
         <div class="grid-2">
@@ -1551,8 +1551,8 @@
 
         <div class="code-wrap">
           <div class="code-bar">
-            <span class="code-loc"><span>src/deck.py</span><span class="code-lines-badge">Lines 27–41 (Dynamic Slide Metrics)</span></span>
-            <button class="copy-btn" type="button" data-copy="src/deck.py:27-41">Copy path</button>
+            <span class="code-loc"><span>src/reporting/deck.py</span><span class="code-lines-badge">Lines 27–41 (Dynamic Slide Metrics)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/reporting/deck.py:27-41">Copy path</button>
           </div>
           <pre class="code-pre"><code><div class="code-line"><span class="ln">27</span><span class="lc">    <span class="tok-com"># every number on the slides is computed here, nothing is typed in by hand</span></span></div><div class="code-line"><span class="ln">30</span><span class="lc">    mm = json.<span class="tok-fn">loads</span>(config.ML_METRICS.<span class="tok-fn">read_text</span>())</span></div><div class="code-line"><span class="ln">31</span><span class="lc">    lr, nb = mm[<span class="tok-str">"models"</span>][<span class="tok-str">"LogisticRegression"</span>], mm[<span class="tok-str">"models"</span>][<span class="tok-str">"NaiveBayes"</span>]</span></div><div class="code-line"><span class="ln">35</span><span class="lc">    top_src = df.source_post.<span class="tok-fn">value_counts</span>(normalize=<span class="tok-kw">True</span>).iloc[<span class="tok-num">0</span>]   <span class="tok-com"># 45.1%</span></span></div><div class="code-line hl"><span class="ln">39</span><span class="lc">    n_changed = <span class="tok-fn">int</span>((df.text != df.text_en).<span class="tok-fn">sum</span>())                 <span class="tok-com"># 383</span></span></div><div class="code-line"><span class="ln">40</span><span class="lc">    lang_of = sheet.<span class="tok-fn">drop_duplicates</span>(<span class="tok-str">"Comment Text"</span>).<span class="tok-fn">set_index</span>(<span class="tok-str">"Comment Text"</span>)[<span class="tok-str">"Language"</span>]</span></div><div class="code-line"><span class="ln">41</span><span class="lc">    lang_txt = <span class="tok-str">", "</span>.<span class="tok-fn">join</span>(<span class="tok-str">f"{k} ({v:,})"</span> <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> df.text.<span class="tok-fn">map</span>(lang_of).<span class="tok-fn">value_counts</span>().<span class="tok-fn">items</span>())</span></div></code></pre>
         </div>
@@ -1592,49 +1592,49 @@
               </tr>
               <tr data-search="task 1 collect import-sheet sync_sheet handles">
                 <td>Task 1</td>
-                <td><button class="loc-chip" type="button" data-copy="src/collect.py:14-101">src/collect.py : L14–L101</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/collection/collect.py:14-101">src/collection/collect.py : L14–L101</button></td>
                 <td><span class="inline-code">run()</span>, <span class="inline-code">import_sheet()</span>, <span class="inline-code">sync_sheet()</span></td>
                 <td>Routes scrapers, strips <span class="inline-code">@handles</span>, caches sheet translations, syncs labels</td>
               </tr>
               <tr data-search="task 1 youtube reddit facebook scraper api playwright">
                 <td>Task 1</td>
-                <td><button class="loc-chip" type="button" data-copy="src/youtube.py:16-30">src/youtube.py</button> / <button class="loc-chip" type="button" data-copy="src/reddit.py:9-21">reddit.py</button> / <button class="loc-chip" type="button" data-copy="src/scraper.py:21-128">scraper.py</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/collection/youtube.py:16-30">src/collection/youtube.py</button> / <button class="loc-chip" type="button" data-copy="src/collection/reddit.py:9-21">reddit.py</button> / <button class="loc-chip" type="button" data-copy="src/collection/scraper.py:21-128">scraper.py</button></td>
                 <td><span class="inline-code">fetch()</span>, <span class="inline-code">fb_cookies()</span></td>
                 <td>Official YT/Reddit APIs + privacy-hardened Facebook Playwright collector</td>
               </tr>
               <tr data-search="task 1 2 fill_sheet language detection detect_language html unescape">
                 <td>Task 1–2</td>
-                <td><button class="loc-chip" type="button" data-copy="src/fill_sheet.py:27-81">src/fill_sheet.py : L27–L81</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/scripts/fill_sheet.py:27-81">src/scripts/fill_sheet.py : L27–L81</button></td>
                 <td><span class="inline-code">detect_language()</span>, <span class="inline-code">html.unescape()</span></td>
                 <td>Tags English/Tagalog/Taglish/Cebuano and decodes page title HTML entities</td>
               </tr>
               <tr data-search="task 2 translate google translate cache official free">
                 <td>Task 2</td>
-                <td><button class="loc-chip" type="button" data-copy="src/translate.py:10-65">src/translate.py : L10–L65</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/preprocessing/translate.py:10-65">src/preprocessing/translate.py : L10–L65</button></td>
                 <td><span class="inline-code">translate_all()</span></td>
                 <td>Reads <span class="inline-code">translations.json</span>; throttled fallback; aborts on failure</td>
               </tr>
               <tr data-search="task 2 preprocess clean load_raw nltk tokenize stopwords lemmatize">
                 <td>Task 2</td>
-                <td><button class="loc-chip" type="button" data-copy="src/preprocess.py:12-41">src/preprocess.py : L12–L41</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/preprocessing/preprocess.py:12-41">src/preprocessing/preprocess.py : L12–L41</button></td>
                 <td><span class="inline-code">clean()</span>, <span class="inline-code">load_raw()</span></td>
                 <td>Dedup + min-len filter; lowercase, regex strip, NLTK tokenize/stopwords/lemmatize</td>
               </tr>
               <tr data-search="task 3 lexicon vader textblob afinn consensus">
                 <td>Task 3</td>
-                <td><button class="loc-chip" type="button" data-copy="src/lexicon.py:12-48">src/lexicon.py : L12–L48</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/analysis/lexicon.py:12-48">src/analysis/lexicon.py : L12–L48</button></td>
                 <td><span class="inline-code">score()</span>, <span class="inline-code">consensus()</span></td>
                 <td>3-lexicon scoring on <span class="inline-code">text_en</span>, majority voting, distribution chart</td>
               </tr>
               <tr data-search="task 4 ml tfidf logistic regression naive bayes confusion matrix">
                 <td>Task 4</td>
-                <td><button class="loc-chip" type="button" data-copy="src/ml.py:22-49">src/ml.py : L22–L49</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/analysis/ml.py:22-49">src/analysis/ml.py : L22–L49</button></td>
                 <td><span class="inline-code">run()</span></td>
                 <td>80/20 split, TF-IDF (2,427 features), LR vs NB metrics &amp; confusion matrices</td>
               </tr>
               <tr data-search="task 5 6 visualize charts deck pptx analysis.md lab submission">
                 <td>Tasks 5–6</td>
-                <td><button class="loc-chip" type="button" data-copy="src/visualize_more.py:23-157">src/visualize_more.py</button> &amp; <button class="loc-chip" type="button" data-copy="src/deck.py:14-231">src/deck.py</button></td>
+                <td><button class="loc-chip" type="button" data-copy="src/reporting/visualize_more.py:23-157">src/reporting/visualize_more.py</button> &amp; <button class="loc-chip" type="button" data-copy="src/reporting/deck.py:14-231">src/reporting/deck.py</button></td>
                 <td><span class="inline-code">plot_all()</span>, <span class="inline-code">build()</span></td>
                 <td>6 PNG figures + 11-slide <span class="inline-code">Sentiment_Analysis_Inflation.pptx</span></td>
               </tr>
@@ -1694,7 +1694,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              It measures <strong>imitation of the lexicon majority vote</strong>, not human judgement, because we have no hand-labelled gold set (<span class="inline-code">src/ml.py:3-4</span>). Compared to a 33% 3-class random baseline, 66% shows Logistic Regression learned the lexicons' word/bigram patterns, while the remaining gap comes from lexicon disagreement (52.4% non-unanimous) and domain words outside the lexicons.
+              It measures <strong>imitation of the lexicon majority vote</strong>, not human judgement, because we have no hand-labelled gold set (<span class="inline-code">src/analysis/ml.py:3-4</span>). Compared to a 33% 3-class random baseline, 66% shows Logistic Regression learned the lexicons' word/bigram patterns, while the remaining gap comes from lexicon disagreement (52.4% non-unanimous) and domain words outside the lexicons.
             </div>
           </div>
 
@@ -1704,7 +1704,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              First, agreement numbers are inflated because each lexicon is one of the 3 voters forming the consensus (<span class="inline-code">src/ml.py:45</span>). TextBlob is the conservative outlier—calling 40.5% of comments neutral and only 20.3% negative—so VADER and AFINN frequently outvote it 2-to-1.
+              First, agreement numbers are inflated because each lexicon is one of the 3 voters forming the consensus (<span class="inline-code">src/analysis/ml.py:45</span>). TextBlob is the conservative outlier—calling 40.5% of comments neutral and only 20.3% negative—so VADER and AFINN frequently outvote it 2-to-1.
             </div>
           </div>
 
@@ -1714,7 +1714,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              Logistic Regression uses <span class="inline-code">class_weight="balanced"</span> (<span class="inline-code">src/ml.py:28</span>) and discriminative feature weights, achieving balanced F1 across negative (0.62), neutral (0.68), and positive (0.67). Naive Bayes assumes feature independence and leans heavily on the largest class (positive recall 76%), misclassifying <strong>46 out of 105 neutral comments</strong> as positive (neutral recall only 48%).
+              Logistic Regression uses <span class="inline-code">class_weight="balanced"</span> (<span class="inline-code">src/analysis/ml.py:28</span>) and discriminative feature weights, achieving balanced F1 across negative (0.62), neutral (0.68), and positive (0.67). Naive Bayes assumes feature independence and leans heavily on the largest class (positive recall 76%), misclassifying <strong>46 out of 105 neutral comments</strong> as positive (neutral recall only 48%).
             </div>
           </div>
 
@@ -1734,7 +1734,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              <span class="inline-code">detect_language()</span> (<span class="inline-code">src/fill_sheet.py:47-64</span>) defaults to English unless enough Tagalog or Cebuano markers appear. Short Tagalog comments without those keywords fell into English, but Google Translate ran on all 1,505 comments (<span class="inline-code">auto &rarr; en</span>) and caught those extra 54+ comments.
+              <span class="inline-code">detect_language()</span> (<span class="inline-code">src/scripts/fill_sheet.py:47-64</span>) defaults to English unless enough Tagalog or Cebuano markers appear. Short Tagalog comments without those keywords fell into English, but Google Translate ran on all 1,505 comments (<span class="inline-code">auto &rarr; en</span>) and caught those extra 54+ comments.
             </div>
           </div>
 
@@ -1744,7 +1744,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              Intentionally documented in <span class="inline-code">src/lexicon.py:26-27</span>: VADER relies on uppercase letters and punctuation (<span class="inline-code">!</span>) for intensity, and <span class="inline-code">TfidfVectorizer</span> in <span class="inline-code">src/ml.py:25</span> handles its own lowercasing, tokenization, and English stopword removal. <span class="inline-code">cleaned_comments.csv</span> preserves all three (<span class="inline-code">text</span>, <span class="inline-code">text_en</span>, <span class="inline-code">cleaned</span>).
+              Intentionally documented in <span class="inline-code">src/analysis/lexicon.py:26-27</span>: VADER relies on uppercase letters and punctuation (<span class="inline-code">!</span>) for intensity, and <span class="inline-code">TfidfVectorizer</span> in <span class="inline-code">src/analysis/ml.py:25</span> handles its own lowercasing, tokenization, and English stopword removal. <span class="inline-code">cleaned_comments.csv</span> preserves all three (<span class="inline-code">text</span>, <span class="inline-code">text_en</span>, <span class="inline-code">cleaned</span>).
             </div>
           </div>
 
@@ -1754,7 +1754,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              Public posts only; read-only; no usernames, profile URLs, or photos are stored. <span class="inline-code">collect.import_sheet()</span> stripped <span class="inline-code">@handles</span> from 169 comments (<span class="inline-code">src/collect.py:50,59</span>), <span class="inline-code">EXTRACT_JS</span> deletes <span class="inline-code">&lt;a&gt;</span> tags in the DOM (<span class="inline-code">src/scraper.py:32</span>), and <span class="inline-code">fb_cookies()</span> isolates <span class="inline-code">.facebook.com</span> cookies (verified in <span class="inline-code">tests/test_basic.py:20-26</span>).
+              Public posts only; read-only; no usernames, profile URLs, or photos are stored. <span class="inline-code">collect.import_sheet()</span> stripped <span class="inline-code">@handles</span> from 169 comments (<span class="inline-code">src/collection/collect.py:50,59</span>), <span class="inline-code">EXTRACT_JS</span> deletes <span class="inline-code">&lt;a&gt;</span> tags in the DOM (<span class="inline-code">src/collection/scraper.py:32</span>), and <span class="inline-code">fb_cookies()</span> isolates <span class="inline-code">.facebook.com</span> cookies (verified in <span class="inline-code">tests/test_basic.py:20-26</span>).
             </div>
           </div>
 
@@ -1774,7 +1774,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              The early scraper scripts defaulted <span class="inline-code">extract_keyword()</span> to <span class="inline-code">"bilihin"</span> whenever no keyword matched (<span class="inline-code">src/fill_sheet.py:71</span>). <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collect.py:99-100</span>) clears any keyword not genuinely present in the text so the keyword chart (<span class="inline-code">397</span> matches) is 100% honest.
+              The early scraper scripts defaulted <span class="inline-code">extract_keyword()</span> to <span class="inline-code">"bilihin"</span> whenever no keyword matched (<span class="inline-code">src/scripts/fill_sheet.py:71</span>). <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collection/collect.py:99-100</span>) clears any keyword not genuinely present in the text so the keyword chart (<span class="inline-code">397</span> matches) is 100% honest.
             </div>
           </div>
 
@@ -1784,7 +1784,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              Both <span class="inline-code">import_sheet()</span> (<span class="inline-code">src/collect.py:66-83</span>) and <span class="inline-code">translate_all()</span> (<span class="inline-code">src/translate.py:61-64</span>) fail loudly with <span class="inline-code">SystemExit</span> if any cell has <span class="inline-code">#ERROR</span>, <span class="inline-code">Loading...</span>, or a Google rate-limit failure—never scoring untranslated text silently.
+              Both <span class="inline-code">import_sheet()</span> (<span class="inline-code">src/collection/collect.py:66-83</span>) and <span class="inline-code">translate_all()</span> (<span class="inline-code">src/preprocessing/translate.py:61-64</span>) fail loudly with <span class="inline-code">SystemExit</span> if any cell has <span class="inline-code">#ERROR</span>, <span class="inline-code">Loading...</span>, or a Google rate-limit failure—never scoring untranslated text silently.
             </div>
           </div>
 
@@ -1794,7 +1794,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="qa-body">
-              <span class="inline-code">WordNetLemmatizer</span> returns real dictionary words (<em>issues &rarr; issue</em>, <em>pesos &rarr; peso</em>) rather than chopped stems (<em>issu</em>). English stopwords suffice because <span class="inline-code">clean()</span> runs <em>after</em> Google Translate (<span class="inline-code">main.py:14-15</span>), so Tagalog fillers are already translated into English stopwords (<span class="inline-code">src/preprocess.py:21</span>).
+              <span class="inline-code">WordNetLemmatizer</span> returns real dictionary words (<em>issues &rarr; issue</em>, <em>pesos &rarr; peso</em>) rather than chopped stems (<em>issu</em>). English stopwords suffice because <span class="inline-code">clean()</span> runs <em>after</em> Google Translate (<span class="inline-code">main.py:14-15</span>), so Tagalog fillers are already translated into English stopwords (<span class="inline-code">src/preprocessing/preprocess.py:21</span>).
             </div>
           </div>
 

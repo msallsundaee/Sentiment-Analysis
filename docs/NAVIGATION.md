@@ -72,21 +72,21 @@ results/Sentiment_Analysis_Inflation.pptx      Task 6  presentation
 | `ml_results.txt`, `ml_metrics.json` | Task 4 metrics (text, and machine-readable for the deck and charts) |
 | `figures/` | Charts used in the deck; `confusion_matrix.png` is the best model's |
 
-### `src/` – the pipeline (this is the code that matters)
-| File | Role |
-|---|---|
-| `config.py` | All paths and constants in one place |
-| `collect.py` | `import-sheet` (rebuild raw data and translations from the sheet) and `scrape` routing; also writes labels back to the sheet |
-| `youtube.py`, `reddit.py` | Official-API collectors (need keys in `secrets/.env`) |
-| `scraper.py` | Optional Facebook browser scraper (Playwright), off by default |
-| `translate.py` | Reads translations from the cache; fails loudly rather than scoring untranslated text |
-| `preprocess.py` | Task 2 cleaning, tokenization, lemmatization |
-| `lexicon.py` | Task 3 scoring, consensus vote, distribution chart |
-| `ml.py` | Task 4 TF-IDF + models, metrics, confusion matrices |
-| `visualize_more.py` | Extra charts (platform, keyword, language, model comparison, funnel) |
-| `deck.py` | Builds the PowerPoint; every number is computed from the results |
+### `src/` – the pipeline, one folder per step (this is the code that matters)
+| Folder | File | Role |
+|---|---|---|
+| `src/` | `config.py` | All paths and constants in one place |
+| `collection/` (Task 1) | `collect.py` | `import-sheet` (rebuild raw data and translations from the sheet) and `scrape` routing; also writes labels back to the sheet |
+| | `youtube.py`, `reddit.py` | Official-API collectors (need keys in `secrets/.env`) |
+| | `scraper.py` | Optional Facebook browser scraper (Playwright), off by default |
+| `preprocessing/` (Task 2) | `translate.py` | Reads translations from the cache; fails loudly rather than scoring untranslated text |
+| | `preprocess.py` | Loads the raw CSV; cleaning, tokenization, lemmatization |
+| `analysis/` (Tasks 3-4) | `lexicon.py` | Scoring, consensus vote, distribution chart |
+| | `ml.py` | TF-IDF + models, metrics, confusion matrices |
+| `reporting/` (Tasks 5-6) | `visualize_more.py` | Extra charts (platform, keyword, language, model comparison, funnel) |
+| | `deck.py` | Builds the PowerPoint; every number is computed from the results |
 
-### `src/` – one-off collection and helper scripts (not part of the pipeline)
+### `src/scripts/` – one-off collection and helper scripts (not part of the pipeline)
 These were used to gather the data and are kept for reference. You do not need them to reproduce the analysis.
 
 | File | What it was for |

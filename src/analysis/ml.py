@@ -16,7 +16,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 
 from src import config
-from src.lexicon import LEXICONS
+from src.analysis.lexicon import LEXICONS
 
 
 def run(df, col="text_en"):

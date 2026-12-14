@@ -8,7 +8,7 @@ from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
 from src import config
-from src.lexicon import LEXICONS
+from src.analysis.lexicon import LEXICONS
 
 
 def build(section="CS412", instructor="________"):

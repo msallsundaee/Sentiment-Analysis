@@ -1,5 +1,5 @@
 from src import config
-from src.scraper import fb_cookies
+from src.collection.scraper import fb_cookies
 from playwright.sync_api import sync_playwright
 
 cookies = fb_cookies(config.COOKIES)
