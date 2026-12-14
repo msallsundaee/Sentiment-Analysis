@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Project Master Guide — Sentiment Analysis Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #161B4D;
+      --navy-deep: #0E1236;
+      --gold: #F4B41A;
+      --gold-soft: #FEF7E0;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --border: #D8DFEC;
+      --text: #0F172A;
+      --muted: #475569;
+      --code-bg: #0F172A;
+      --code-header: #1E293B;
+      --code-text: #E2E8F0;
+      --code-muted: #64748B;
+
+      --neg: #DC2626;
+      --neg-soft: #FEF2F2;
+      --neu: #64748B;
+      --neu-soft: #F1F5F9;
+      --pos: #16A34A;
+      --pos-soft: #ECFDF5;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(125deg, var(--navy-deep) 0%, var(--navy) 74%, #232A6E 100%);
+      color: #FFFFFF;
+      border-bottom: 6px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 6%;
+      width: 30px;
+      height: 100%;
+      background: var(--gold);
+      transform: skewX(-20deg);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      color: #FFFFFF;
+      font-size: clamp(1.55rem, 3vw, 2.35rem);
+      letter-spacing: -0.02em;
+      max-width: 900px;
+    }
+
+    .hero-sub {
+      margin: 8px 0 16px;
+      color: #CBD5E1;
+      font-size: 0.98rem;
+      max-width: 820px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F8FAFC;
+      font-size: 0.81rem;
+      font-weight: 500;
+    }
+
+    .pill strong { color: var(--gold); font-weight: 600; }
+
+    /* 6-Task Horizontal Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #E2E8F0;
+      text-align: left;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .step-btn:hover {
+      background: rgba(244, 180, 26, 0.18);
+      border-color: var(--gold);
+      text-decoration: none;
+    }
+
+    .step-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .step-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* Layout Shell */
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 30px 9px 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.87rem;
+      color: var(--text);
+      background: #F8FAFC;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--navy);
+      outline: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+      border-radius: 4px;
+    }
+
+    .search-clear.visible { display: inline-flex; }
+
+    .search-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: -8px 0 10px;
+      min-height: 16px;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 4px 0 8px 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      background: #F1F5F9;
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: var(--gold-soft);
+      color: var(--navy);
+      font-weight: 600;
+      border-left-color: var(--gold);
+    }
+
+    .nav-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 18px;
+    }
+
+    .sidebar-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-outline:hover {
+      background: #F1F5F9;
+      border-color: var(--navy);
+      text-decoration: none;
+    }
+
+    /* Main Content & Cards */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--navy);
+      background: var(--gold-soft);
+      border: 1px solid #F6D87B;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+      margin-top: 6px;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .inline-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--navy);
+    }
+
+    /* Script / Callouts */
+    .script-box {
+      background: linear-gradient(to right, #FFFBEB, #FFFFFF);
+      border: 1px solid #F6D87B;
+      border-left: 5px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+
+    .script-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #854D0E;
+      margin-bottom: 5px;
+    }
+
+    .script-box p { margin: 0; font-size: 0.94rem; }
+
+    .callout {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      border: 1px solid;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout svg { flex-shrink: 0; margin-top: 2px; }
+    .callout-warn { background: var(--amber-soft); border-color: #FCD34D; color: #78350F; }
+    .callout-info { background: var(--blue-soft); border-color: #BFDBFE; color: #1E3A8A; }
+    .callout-title { font-weight: 700; font-size: 0.91rem; margin-bottom: 3px; }
+    .callout p { margin: 0; font-size: 0.89rem; color: #1E293B; }
+
+    /* Grids & Mini Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+    }
+
+    .mini-card h3 { font-size: 0.98rem; margin-bottom: 6px; }
+    .mini-card p, .mini-card ul { font-size: 0.87rem; color: var(--muted); margin: 0; }
+    .mini-card ul { padding-left: 18px; margin-top: 6px; }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .kpi-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    /* Architecture Flow */
+    .flow-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .flow-step {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .flow-step.gold {
+      background: var(--gold-soft);
+      border-color: #F6D87B;
+      border-top-color: var(--gold);
+    }
+
+    .flow-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .flow-title { font-weight: 700; color: var(--navy); font-size: 0.91rem; margin: 3px 0; }
+    .flow-meta { font-size: 0.79rem; color: var(--muted); }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .stack-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #EEF2FF;
+      color: var(--navy);
+      border: 1px solid #C7D2FE;
+    }
+
+    /* Progress / Stacked Bars */
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 26px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #E2E8F0;
+      border: 1px solid var(--border);
+    }
+
+    .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .seg-neg { background: var(--neg); }
+    .seg-neu { background: var(--neu); }
+    .seg-pos { background: var(--pos); }
+    .seg-yt  { background: #DC2626; }
+    .seg-fb  { background: #2563EB; }
+    .seg-rd  { background: #EA580C; }
+
+    .kw-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .kw-name {
+      font-family: "JetBrains Mono", monospace;
+      min-width: 90px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .kw-track {
+      flex: 1;
+      height: 18px;
+      background: #E2E8F0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .kw-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy) 0%, #3B82F6 100%);
+      border-radius: 6px;
+    }
+
+    .kw-val {
+      font-family: "JetBrains Mono", monospace;
+      min-width: 44px;
+      text-align: right;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      margin: 14px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #1E293B;
+      background: var(--code-bg);
+    }
+
+    .code-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid #334155;
+      color: #E2E8F0;
+      font-size: 0.8rem;
+    }
+
+    .code-loc {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    .code-lines-badge {
+      background: rgba(244, 180, 26, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(244, 180, 26, 0.4);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.73rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .copy-btn:hover { background: #334155; border-color: #94A3B8; }
+    .copy-btn.copied { background: var(--pos); border-color: var(--pos); color: #FFFFFF; }
+
+    .code-pre {
+      margin: 0;
+      padding: 12px 0;
+      overflow-x: auto;
+      font-size: 0.81rem;
+      line-height: 1.52;
+      color: var(--code-text);
+      tab-size: 4;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      padding: 0 14px 0 8px;
+    }
+
+    .code-line:hover { background: rgba(255, 255, 255, 0.05); }
+    .code-line.hl {
+      background: rgba(244, 180, 26, 0.12);
+      border-left: 3px solid var(--gold);
+      padding-left: 5px;
+    }
+
+    .ln {
+      user-select: none;
+      color: var(--code-muted);
+      text-align: right;
+      padding-right: 12px;
+      font-size: 0.75rem;
+    }
+
+    .lc { white-space: pre; }
+    .tok-kw { color: #93C5FD; font-weight: 500; }
+    .tok-fn { color: #FDE68A; }
+    .tok-str { color: #86EFAC; }
+    .tok-num { color: #FCA5A5; }
+    .tok-com { color: #94A3B8; font-style: italic; }
+
+    /* Location Badges */
+    .where-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .where-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .loc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .loc-chip:hover { background: #E2E8F0; border-color: var(--navy); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      background: #FFFFFF;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #F1F5F9;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Interactive Tabs (Lexicon Explorer & ML Switcher) */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .tab-btn:hover { background: #E2E8F0; }
+    .tab-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+    .voter-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #F8FAFC;
+    }
+
+    .voter-quote {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .b-pos { background: var(--pos-soft); color: var(--pos); border: 1px solid #86EFAC; }
+    .b-neg { background: var(--neg-soft); color: var(--neg); border: 1px solid #FCA5A5; }
+    .b-neu { background: var(--neu-soft); color: var(--neu); border: 1px solid #CBD5E1; }
+
+    /* Confusion Matrix Grid */
+    .cm-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(260px, 1fr);
+      gap: 18px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    .cm-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .cm-table th, .cm-table td {
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .cm-cell-diag {
+      background: #DBEAFE;
+      color: #1E3A8A;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .cm-cell-warn {
+      background: #FEE2E2;
+      color: #991B1B;
+      font-weight: 700;
+    }
+
+    .cm-cell-off {
+      background: #FFFFFF;
+      color: var(--muted);
+    }
+
+    /* Demo Commands */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cmd-card {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #1E293B;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .cmd-desc { font-size: 0.78rem; color: #94A3B8; }
+    .cmd-line { font-family: "JetBrains Mono", monospace; font-size: 0.77rem; color: var(--gold); word-break: break-all; }
+
+    /* Q&A Accordions */
+    .qa-list { display: flex; flex-direction: column; gap: 10px; }
+    .qa-item { border: 1px solid var(--border); border-radius: 10px; background: #FFFFFF; overflow: hidden; }
+
+    .qa-btn {
+      width: 100%;
+      text-align: left;
+      background: #F8FAFC;
+      border: none;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.93rem;
+      transition: background var(--transition);
+    }
+
+    .qa-btn:hover { background: #F1F5F9; }
+    .qa-btn svg { flex-shrink: 0; transition: transform var(--transition); }
+    .qa-item.open .qa-btn svg { transform: rotate(180deg); }
+    .qa-body { display: none; padding: 13px 16px 15px; border-top: 1px solid var(--border); font-size: 0.89rem; }
+    .qa-item.open .qa-body { display: block; }
+    .is-hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+      .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .shell { grid-template-columns: 1fr; padding: 16px; }
+      .sidebar { position: static; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-link { border-left: none; border-bottom: 2px solid transparent; padding: 6px 10px; }
+      .nav-link.active { border-left-color: transparent; border-bottom-color: var(--gold); }
+    }
+
+    @media (max-width: 768px) {
+      .stepper, .grid-2, .grid-3, .grid-4, .cm-layout { grid-template-columns: 1fr; }
+      .section-card { padding: 18px 15px; }
+      .hero::after { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    @media print {
+      .sidebar, .copy-btn, .tab-row, .search-box, .stepper { display: none !important; }
+      .shell { display: block; padding: 0; }
+      .section-card { box-shadow: none; break-inside: avoid; margin-bottom: 16px; }
+      .qa-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO HEADER + 6-TASK STEPPER -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        USTP End-to-End Master Presenter Guide (All 6 Tasks • All 11 Slides)
+      </div>
+      <h1>Sentiment Analysis: High Inflation &amp; Cost of Living in the Philippines</h1>
+      <p class="hero-sub">
+        Your complete walkthrough of the entire pipeline—from scraping 1,510 social media comments and translating Tagalog/Taglish/Cebuano, to VADER/TextBlob/AFINN consensus scoring, TF-IDF + Logistic Regression / Naive Bayes, platform &amp; keyword findings, and PowerPoint generation.
+      </p>
+      <div class="meta-pills">
+        <span class="pill"><strong>Course:</strong> CS 413 – Affective Computing</span>
+        <span class="pill"><strong>Group:</strong> Bea, Jesreal, Raphael, Gil, Angel</span>
+        <span class="pill"><strong>Dataset:</strong> 1,505 unique comments (60 sources)</span>
+        <span class="pill"><strong>Best ML Model:</strong> Logistic Regression (66% Acc, 0.66 Macro-F1)</span>
+      </div>
+
+      <nav class="stepper" aria-label="Pipeline tasks quick jump">
+        <a class="step-btn" href="#sec-task1">
+          <span class="step-kicker">Task 1 · Slide 3</span>
+          <span class="step-name">Data Collection &amp; Ethics</span>
+        </a>
+        <a class="step-btn" href="#sec-task2">
+          <span class="step-kicker">Task 2 · Slide 4</span>
+          <span class="step-name">Preprocessing (383 TR)</span>
+        </a>
+        <a class="step-btn" href="#sec-task3">
+          <span class="step-kicker">Task 3 · Slide 5</span>
+          <span class="step-name">Lexicon Voting (3 Tools)</span>
+        </a>
+        <a class="step-btn" href="#sec-task4">
+          <span class="step-kicker">Task 4 · Slides 6–7</span>
+          <span class="step-name">ML Models (LR vs NB)</span>
+        </a>
+        <a class="step-btn" href="#sec-task5">
+          <span class="step-kicker">Task 5 · Slides 8–9</span>
+          <span class="step-name">Platforms &amp; Keywords</span>
+        </a>
+        <a class="step-btn" href="#sec-task6">
+          <span class="step-kicker">Task 6 · Slides 10–11</span>
+          <span class="step-name">Deck &amp; Conclusion</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- STICKY SIDEBAR -->
+    <aside class="sidebar" aria-label="Section navigation">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="quickSearch" class="search-input" type="search" placeholder="Search files, metrics, Q&amp;A..." aria-label="Filter file map and Q&amp;A" />
+        <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="searchStatus" class="search-status"></div>
+
+      <div class="nav-label">Full Project Sections</div>
+      <ul class="nav-list" id="navList">
+        <li><a class="nav-link active" href="#sec-overview"><span class="nav-num">01</span>Architecture &amp; Intro</a></li>
+        <li><a class="nav-link" href="#sec-task1"><span class="nav-num">02</span>Task 1: Collection &amp; Ethics</a></li>
+        <li><a class="nav-link" href="#sec-task2"><span class="nav-num">03</span>Task 2: Preprocessing</a></li>
+        <li><a class="nav-link" href="#sec-task3"><span class="nav-num">04</span>Task 3: Lexicon Sentiment</a></li>
+        <li><a class="nav-link" href="#sec-task4"><span class="nav-num">05</span>Task 4: ML &amp; Confusion Matrix</a></li>
+        <li><a class="nav-link" href="#sec-task5"><span class="nav-num">06</span>Task 5: Comparative Analysis</a></li>
+        <li><a class="nav-link" href="#sec-task6"><span class="nav-num">07</span>Task 6: Deck &amp; Conclusion</a></li>
+        <li><a class="nav-link" href="#sec-files"><span class="nav-num">08</span>Full Repo File Map</a></li>
+        <li><a class="nav-link" href="#sec-qa"><span class="nav-num">09</span>12 Prof Q&amp;A Defense Cards</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a class="btn-outline" href="preprocessing_presenter_guide.html">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Open Preprocessing Deep-Dive
+        </a>
+        <button class="btn-outline" type="button" onclick="window.print()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- SECTION 1: OVERVIEW & ARCHITECTURE -->
+      <section id="sec-overview" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Slides 1–2 · Project Overview &amp; Entry Point</span>
+            <h2>1. End-to-End Architecture &amp; Tech Stack</h2>
+          </div>
+        </div>
+
+        <p>
+          <strong>Domain &amp; Goal:</strong> We analyze public Filipino reactions to <strong>High Inflation and Cost of Living</strong> (rice prices, fuel, electricity, minimum wage) across YouTube, Facebook, and Reddit. Using Affective Computing principles, we turn 1,505 unstructured comments into measurable sentiment signals and compare <strong>rule-based lexicons</strong> (VADER, TextBlob, AFINN) against <strong>supervised ML models</strong> (TF-IDF + Logistic Regression &amp; Naive Bayes).
+        </p>
+
+        <div class="flow-track" aria-label="Full 6-task architecture">
+          <div class="flow-step">
+            <div class="flow-num">Input</div>
+            <div class="flow-title">posts.csv (60 URLs)</div>
+            <div class="flow-meta">17 YT, 38 FB, 5 Reddit</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">Task 1 · Collect</div>
+            <div class="flow-title">comments_sheet.csv</div>
+            <div class="flow-meta">1,510 &rarr; 1,508 raw (<span class="inline-code">@handles</span> stripped)</div>
+          </div>
+          <div class="flow-step gold">
+            <div class="flow-num">Task 2 · Preprocess</div>
+            <div class="flow-title">cleaned_comments.csv</div>
+            <div class="flow-meta">1,505 unique; 383 translated; NLTK cleaned</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">Task 3 · Lexicons</div>
+            <div class="flow-title">lexicon_results.csv</div>
+            <div class="flow-meta">VADER + TextBlob + AFINN majority vote</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">Task 4 · ML</div>
+            <div class="flow-title">ml_results.txt</div>
+            <div class="flow-meta">TF-IDF (2,427) + LR (66%) vs NB (59%)</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">Tasks 5–6 · Report</div>
+            <div class="flow-title">analysis.md &amp; .pptx</div>
+            <div class="flow-meta">7 PNG figures + 11-slide deck</div>
+          </div>
+        </div>
+
+        <div class="stack-pills" aria-label="Dependencies from requirements.txt">
+          <span class="stack-pill">pandas</span>
+          <span class="stack-pill">nltk</span>
+          <span class="stack-pill">vaderSentiment</span>
+          <span class="stack-pill">textblob</span>
+          <span class="stack-pill">afinn</span>
+          <span class="stack-pill">scikit-learn</span>
+          <span class="stack-pill">matplotlib</span>
+          <span class="stack-pill">seaborn</span>
+          <span class="stack-pill">playwright</span>
+          <span class="stack-pill">youtube-comment-downloader</span>
+          <span class="stack-pill">praw</span>
+          <span class="stack-pill">python-pptx</span>
+        </div>
+
+        <div class="script-box">
+          <div class="script-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+            What to Say (Slides 1–2 Opening)
+          </div>
+          <p>
+            "Cost-of-living shocks hit Filipinos daily through rice, fuel, and electricity prices. Traditional economic surveys take months, whereas social media captures public frustration and coping mechanisms in real time. Our pipeline collects 1,505 public comments from YouTube, Facebook, and Reddit, translates and normalizes them, labels them with three sentiment lexicons, trains two ML classifiers, and automatically generates all charts and slides from one CLI in <span class="inline-code">main.py</span>."
+          </p>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>main.py</span><span class="code-lines-badge">Lines 11–50 (Orchestration CLI)</span></span>
+            <button class="copy-btn" type="button" data-copy="main.py:11-50">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">11</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">analyze</span>():</span></div><div class="code-line"><span class="ln">12</span><span class="lc">    <span class="tok-kw">from</span> src <span class="tok-kw">import</span> config, lexicon, ml, preprocess, translate</span></div><div class="code-line hl"><span class="ln">13</span><span class="lc">    df = preprocess.<span class="tok-fn">load_raw</span>()                                 <span class="tok-com"># Task 1-&gt;2: 1,508 -&gt; 1,505</span></span></div><div class="code-line hl"><span class="ln">14</span><span class="lc">    df[<span class="tok-str">"text_en"</span>] = translate.<span class="tok-fn">translate_all</span>(df.text.<span class="tok-fn">tolist</span>())   <span class="tok-com"># Task 2: Google Translate cache</span></span></div><div class="code-line hl"><span class="ln">15</span><span class="lc">    df[<span class="tok-str">"cleaned"</span>] = df.text_en.<span class="tok-fn">map</span>(preprocess.clean)           <span class="tok-com"># Task 2: NLTK clean + lemmatize</span></span></div><div class="code-line"><span class="ln">16</span><span class="lc">    df[[<span class="tok-str">"text"</span>, <span class="tok-str">"text_en"</span>, <span class="tok-str">"cleaned"</span>, <span class="tok-str">"timestamp"</span>, <span class="tok-str">"platform"</span>]].<span class="tok-fn">to_csv</span>(config.CLEANED, index=<span class="tok-kw">False</span>)</span></div><div class="code-line hl"><span class="ln">17</span><span class="lc">    df = lexicon.<span class="tok-fn">score</span>(df)                                     <span class="tok-com"># Task 3: VADER/TextBlob/AFINN</span></span></div><div class="code-line"><span class="ln">18</span><span class="lc">    df.<span class="tok-fn">to_csv</span>(config.LEXICON, index=<span class="tok-kw">False</span>)</span></div><div class="code-line"><span class="ln">19</span><span class="lc">    lexicon.<span class="tok-fn">plot_distribution</span>(df)</span></div><div class="code-line hl"><span class="ln">20</span><span class="lc">    <span class="tok-fn">print</span>(ml.<span class="tok-fn">run</span>(df))                                          <span class="tok-com"># Task 4: TF-IDF + LR / NB</span></span></div><div class="code-line"><span class="ln">21</span><span class="lc">    <span class="tok-kw">if</span> config.SHEET.<span class="tok-fn">exists</span>():</span></div><div class="code-line"><span class="ln">23</span><span class="lc">        collect.<span class="tok-fn">sync_sheet</span>(df)                                 <span class="tok-com"># sync labels + clean false keywords</span></span></div><div class="code-line"><span class="ln">25</span><span class="lc">    visualize_more.<span class="tok-fn">plot_all</span>()                                  <span class="tok-com"># 6 presentation figures</span></span></div><div class="code-line"><span class="ln">40</span><span class="lc">    <span class="tok-kw">if</span> a.cmd == <span class="tok-str">"scrape"</span>: collect.<span class="tok-fn">run</span>(a.limit, a.facebook)</span></div><div class="code-line"><span class="ln">43</span><span class="lc">    <span class="tok-kw">elif</span> a.cmd == <span class="tok-str">"import-sheet"</span>: collect.<span class="tok-fn">import_sheet</span>()</span></div><div class="code-line"><span class="ln">46</span><span class="lc">    <span class="tok-kw">elif</span> a.cmd == <span class="tok-str">"analyze"</span>: <span class="tok-fn">analyze</span>()</span></div><div class="code-line"><span class="ln">48</span><span class="lc">    <span class="tok-kw">else</span>: deck.<span class="tok-fn">build</span>(a.section, a.instructor)                  <span class="tok-com"># Task 6: 11-slide .pptx</span></span></div></code></pre>
+        </div>
+      </section>
+
+      <!-- SECTION 2: TASK 1 - DATA COLLECTION & ETHICS -->
+      <section id="sec-task1" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 1 · Slide 3 · Data Collection &amp; Ethics</span>
+            <h2>2. Scraping, Platform Funnel &amp; Privacy Protocol</h2>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="kpi-card" style="border-top-color: #2980B9;">
+            <div class="kpi-num">1,510</div>
+            <div class="kpi-label">1. Collected (Sheet Rows)</div>
+            <div class="kpi-sub">From <strong>60</strong> public URLs in <span class="inline-code">data/posts.csv</span> via YouTube, Facebook, and Reddit.</div>
+          </div>
+          <div class="kpi-card" style="border-top-color: #34495E;">
+            <div class="kpi-num">1,508</div>
+            <div class="kpi-label">2. Identifiers Removed</div>
+            <div class="kpi-sub"><span class="inline-code">@handles</span> stripped from <strong>169</strong> comments; 2 handle-only rows dropped (<span class="inline-code">raw_comments.csv</span>).</div>
+          </div>
+          <div class="kpi-card" style="border-top-color: var(--pos);">
+            <div class="kpi-num">1,505</div>
+            <div class="kpi-label">3. Final Unique Dataset</div>
+            <div class="kpi-sub">Exact duplicate texts and comments &le; 3 characters removed by <span class="inline-code">preprocess.load_raw()</span>.</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.02rem; margin: 14px 0 10px;">Platform Breakdown (N = 1,505 across 60 Sources)</h3>
+        <div class="bar-row">
+          <div class="bar-head"><span>YouTube (17 videos)</span><span>1,059 comments (70.4%) — 1 video supplies 679 (45.1%)</span></div>
+          <div class="stacked-bar"><div class="seg seg-yt" style="width: 70.4%;">70.4%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Facebook (38 posts)</span><span>343 comments (22.8%)</span></div>
+          <div class="stacked-bar"><div class="seg seg-fb" style="width: 22.8%;">22.8%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Reddit (5 threads)</span><span>103 comments (6.8%)</span></div>
+          <div class="stacked-bar"><div class="seg seg-rd" style="width: 6.8%;">6.8%</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h3>Two Collection Routes in This Repo</h3>
+            <ul>
+              <li><strong>Actual Dataset Scripts:</strong> <span class="inline-code">src/fill_sheet.py</span> / <span class="inline-code">src/master_scrape.py</span> used <span class="inline-code">youtube-comment-downloader</span> + Playwright browser to fill <span class="inline-code">data/comments_sheet.csv</span>.</li>
+              <li><strong>Official API Route (<span class="inline-code">main.py scrape</span>):</strong> <span class="inline-code">src/youtube.py</span> (YouTube Data API v3), <span class="inline-code">src/reddit.py</span> (PRAW), and opt-in <span class="inline-code">src/scraper.py</span> (Playwright Facebook reader).</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h3>Ethical &amp; Privacy Guardrails</h3>
+            <ul>
+              <li>Public posts &amp; videos only; strictly read-only (no likes, replies, or posting).</li>
+              <li>Author usernames, profile links, and photos are <strong>never read or stored</strong>.</li>
+              <li><span class="inline-code">EXTRACT_JS</span> (<span class="inline-code">src/scraper.py:32</span>) deletes all <span class="inline-code">&lt;a&gt;</span> tags before reading text.</li>
+              <li><span class="inline-code">fb_cookies()</span> filters strictly for <span class="inline-code">.facebook.com</span> cookies (proven in <span class="inline-code">tests/test_basic.py:20-26</span>); <span class="inline-code">secrets/</span> is gitignored.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>src/collect.py &amp; src/scraper.py</span><span class="code-lines-badge">Anonymization &amp; Cookie Isolation</span></span>
+            <button class="copy-btn" type="button" data-copy="src/collect.py:50-85">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/collect.py</span> — strip @handles from YouTube/FB replies &amp; import sheet translations</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc">HANDLE = re.<span class="tok-fn">compile</span>(<span class="tok-str">r"@[\w.\-]+"</span>)</span></div><div class="code-line"><span class="ln">59</span><span class="lc">strip = <span class="tok-kw">lambda</span> t: re.<span class="tok-fn">sub</span>(<span class="tok-str">r"\s+"</span>, <span class="tok-str">" "</span>, HANDLE.<span class="tok-fn">sub</span>(<span class="tok-str">""</span>, t)).<span class="tok-fn">strip</span>()</span></div><div class="code-line"><span class="ln">31</span><span class="lc"><span class="tok-com"># src/scraper.py (EXTRACT_JS)</span> — drop &lt;a&gt; links so profile names &amp; @mentions never enter text</span></div><div class="code-line hl"><span class="ln">32</span><span class="lc">c.<span class="tok-fn">querySelectorAll</span>(<span class="tok-str">'a'</span>).<span class="tok-fn">forEach</span>(x =&gt; x.<span class="tok-fn">remove</span>());</span></div><div class="code-line"><span class="ln">50</span><span class="lc"><span class="tok-com"># src/scraper.py (fb_cookies)</span> — ignore non-Facebook cookies in secrets/cookies.txt</span></div><div class="code-line hl"><span class="ln">50</span><span class="lc"><span class="tok-kw">if</span> <span class="tok-fn">len</span>(p) == <span class="tok-num">7</span> <span class="tok-kw">and</span> p[<span class="tok-num">0</span>].<span class="tok-fn">endswith</span>(<span class="tok-str">"facebook.com"</span>): ...</span></div></code></pre>
+        </div>
+
+        <div class="where-box">
+          <span class="where-label">Where to find it:</span>
+          <button class="loc-chip" type="button" data-copy="src/collect.py:14-88">src/collect.py:14-88</button>
+          <button class="loc-chip" type="button" data-copy="src/youtube.py:16-30">src/youtube.py:16-30</button>
+          <button class="loc-chip" type="button" data-copy="src/reddit.py:9-21">src/reddit.py:9-21</button>
+          <button class="loc-chip" type="button" data-copy="src/scraper.py:21-56">src/scraper.py:21-56</button>
+          <button class="loc-chip" type="button" data-copy="data/posts.csv">data/posts.csv</button>
+        </div>
+      </section>
+
+      <!-- SECTION 3: TASK 2 - PREPROCESSING -->
+      <section id="sec-task2" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 2 · Slide 4 · Preprocessing Techniques</span>
+            <h2>3. Language Profile, Translation &amp; Text Normalization</h2>
+          </div>
+          <a class="btn-outline" href="preprocessing_presenter_guide.html">Open Detailed Preprocessing Guide &rarr;</a>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi-card" style="border-top-color: #34495E;">
+            <div class="kpi-num">78.1%</div>
+            <div class="kpi-label">English (1,176)</div>
+            <div class="kpi-sub">Default fallback in <span class="inline-code">detect_language()</span></div>
+          </div>
+          <div class="kpi-card" style="border-top-color: #3498DB;">
+            <div class="kpi-num">17.3%</div>
+            <div class="kpi-label">Tagalog (260)</div>
+            <div class="kpi-sub"><span class="inline-code">tagalog_count &gt; english_count</span></div>
+          </div>
+          <div class="kpi-card" style="border-top-color: #1ABC9C;">
+            <div class="kpi-num">4.5%</div>
+            <div class="kpi-label">Taglish (67)</div>
+            <div class="kpi-sub"><span class="inline-code">tl &gt;= 2</span> &amp; <span class="inline-code">en &gt;= 2</span></div>
+          </div>
+          <div class="kpi-card" style="border-top-color: #F39C12;">
+            <div class="kpi-num">0.1%</div>
+            <div class="kpi-label">Cebuano (2)</div>
+            <div class="kpi-sub"><span class="inline-code">cebuano_count &gt;= 2</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h3>Translation (<span class="inline-code">383</span> comments changed)</h3>
+            <p>
+              VADER, TextBlob, and AFINN only read English. Every row ran through Google Translate (<span class="inline-code">=GOOGLETRANSLATE</span> cached in <span class="inline-code">translations.json</span> by <span class="inline-code">import_sheet()</span>, with <span class="inline-code">src/translate.py</span> API/throttled fallback that aborts loudly on failure). Impact: Neutral dropped from <strong>43% &rarr; 35.0%</strong> (<span class="inline-code">analysis.md:75</span>).
+            </p>
+          </div>
+          <div class="mini-card">
+            <h3>Cleaning, Tokenization &amp; Lemmatization</h3>
+            <p>
+              <span class="inline-code">src/preprocess.py:25-29</span> lowercases text, strips URLs (<span class="inline-code">http\S+|www\.\S+</span>), strips punctuation, drops digits &amp; emojis (<span class="inline-code">[^a-z\s]</span>), tokenizes with NLTK <span class="inline-code">word_tokenize</span>, removes English stopwords + 1-char tokens, and lemmatizes with <span class="inline-code">WordNetLemmatizer</span>. (Note: <span class="inline-code">html.unescape()</span> runs on page titles during scraping in <span class="inline-code">fill_sheet.py:81</span>.)
+            </p>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>src/preprocess.py</span><span class="code-lines-badge">Lines 22–29 (Core Cleaning Pipeline)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/preprocess.py:22-29">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">22</span><span class="lc">_STOP, _LEM = <span class="tok-fn">set</span>(stopwords.<span class="tok-fn">words</span>(<span class="tok-str">"english"</span>)), <span class="tok-fn">WordNetLemmatizer</span>()</span></div><div class="code-line"><span class="ln">25</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">clean</span>(text):</span></div><div class="code-line hl"><span class="ln">26</span><span class="lc">    t = re.<span class="tok-fn">sub</span>(<span class="tok-str">r"http\S+|www\.\S+"</span>, <span class="tok-str">" "</span>, text.<span class="tok-fn">lower</span>())</span></div><div class="code-line hl"><span class="ln">27</span><span class="lc">    t = t.<span class="tok-fn">translate</span>(str.<span class="tok-fn">maketrans</span>(<span class="tok-str">""</span>, <span class="tok-str">""</span>, string.punctuation))</span></div><div class="code-line hl"><span class="ln">28</span><span class="lc">    t = re.<span class="tok-fn">sub</span>(<span class="tok-str">r"[^a-z\s]"</span>, <span class="tok-str">" "</span>, t)  <span class="tok-com"># drops digits and emojis</span></span></div><div class="code-line hl"><span class="ln">29</span><span class="lc">    <span class="tok-kw">return</span> <span class="tok-str">" "</span>.<span class="tok-fn">join</span>(_LEM.<span class="tok-fn">lemmatize</span>(w) <span class="tok-kw">for</span> w <span class="tok-kw">in</span> <span class="tok-fn">word_tokenize</span>(t) <span class="tok-kw">if</span> w <span class="tok-kw">not in</span> _STOP <span class="tok-kw">and</span> <span class="tok-fn">len</span>(w) &gt; <span class="tok-num">1</span>)</span></div></code></pre>
+        </div>
+
+        <div class="where-box">
+          <span class="where-label">Where to find it:</span>
+          <button class="loc-chip" type="button" data-copy="src/preprocess.py:12-41">src/preprocess.py:12-41</button>
+          <button class="loc-chip" type="button" data-copy="src/translate.py:10-65">src/translate.py:10-65</button>
+          <button class="loc-chip" type="button" data-copy="src/fill_sheet.py:27-64">src/fill_sheet.py:27-64</button>
+          <button class="loc-chip" type="button" data-copy="tests/test_basic.py:10-11">tests/test_basic.py:10-11</button>
+          <button class="loc-chip" type="button" data-copy="data/processed/cleaned_comments.csv">data/processed/cleaned_comments.csv</button>
+        </div>
+      </section>
+
+      <!-- SECTION 4: TASK 3 - LEXICON SENTIMENT ANALYSIS -->
+      <section id="sec-task3" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 3 · Slide 5 · Rule-Based Lexicons</span>
+            <h2>4. Lexicon-Based Sentiment &amp; Majority Consensus</h2>
+          </div>
+        </div>
+
+        <p>
+          Each translated comment (<span class="inline-code">df["text_en"]</span>—NOT <span class="inline-code">cleaned</span>, so VADER preserves uppercase &amp; punctuation emphasis) is scored independently by <strong>VADER</strong>, <strong>TextBlob</strong>, and <strong>AFINN</strong>. The final label is the <strong>2-of-3 majority vote</strong>; if all three disagree, the tie breaks to <span class="inline-code">neutral</span>.
+        </p>
+
+        <div class="bar-row" style="margin-top: 14px;">
+          <div class="bar-head"><span>Consensus Sentiment Distribution (N = 1,505)</span><span>29.2% Neg (439) • 35.0% Neu (527) • 35.8% Pos (539)</span></div>
+          <div class="stacked-bar" style="height: 32px;">
+            <div class="seg seg-neg" style="width: 29.2%;">Negative 29.2% (439)</div>
+            <div class="seg seg-neu" style="width: 35.0%;">Neutral 35.0% (527)</div>
+            <div class="seg seg-pos" style="width: 35.8%;">Positive 35.8% (539)</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lexicon</th>
+                <th>Threshold Rule</th>
+                <th>Negative</th>
+                <th>Neutral</th>
+                <th>Positive</th>
+                <th>Agreement w/ Consensus*</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VADER</strong> (<span class="inline-code">compound</span>)</td>
+                <td><span class="inline-code">&ge; 0.05</span> Pos / <span class="inline-code">&le; -0.05</span> Neg</td>
+                <td>491 (32.6%)</td>
+                <td>401 (26.6%)</td>
+                <td>613 (40.7%)</td>
+                <td><strong>86.4%</strong></td>
+              </tr>
+              <tr>
+                <td><strong>AFINN</strong> (<span class="inline-code">score</span>)</td>
+                <td><span class="inline-code">&ge; 1</span> Pos / <span class="inline-code">&le; -1</span> Neg</td>
+                <td>527 (35.0%)</td>
+                <td>471 (31.3%)</td>
+                <td>507 (33.7%)</td>
+                <td><strong>86.4%</strong></td>
+              </tr>
+              <tr>
+                <td><strong>TextBlob</strong> (<span class="inline-code">polarity</span>)</td>
+                <td><span class="inline-code">&ge; 0.05</span> Pos / <span class="inline-code">&le; -0.05</span> Neg</td>
+                <td>305 (20.3%)</td>
+                <td>609 (40.5%)</td>
+                <td>591 (39.3%)</td>
+                <td><strong>68.2%</strong> (outlier)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.84rem; color: var(--muted);">
+          *Note for honesty: Agreement figures are inflated because each lexicon is one of the 3 voters. All 3 lexicons agree unanimously on <strong>47.6%</strong> of comments, and all 3 disagree (1 Pos, 1 Neu, 1 Neg) on <strong>6.6%</strong>.
+        </p>
+
+        <!-- Interactive Lexicon Voter Explorer -->
+        <h3 style="font-size: 1.04rem; margin: 18px 0 8px;">Interactive Lexicon Voter Explorer (Real Dataset Examples)</h3>
+        <div class="tab-row" id="voterTabs" role="tablist"></div>
+        <div id="voterOutput" class="voter-box" aria-live="polite"></div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>src/lexicon.py</span><span class="code-lines-badge">Lines 12–35 (Scoring &amp; Consensus)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/lexicon.py:12-35">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">12</span><span class="lc">LEXICONS = [<span class="tok-str">"vader"</span>, <span class="tok-str">"textblob"</span>, <span class="tok-str">"afinn"</span>]</span></div><div class="code-line"><span class="ln">15</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">to_label</span>(score, cut):</span></div><div class="code-line"><span class="ln">16</span><span class="lc">    <span class="tok-kw">return</span> <span class="tok-str">"positive"</span> <span class="tok-kw">if</span> score &gt;= cut <span class="tok-kw">else</span> <span class="tok-str">"negative"</span> <span class="tok-kw">if</span> score &lt;= -cut <span class="tok-kw">else</span> <span class="tok-str">"neutral"</span></span></div><div class="code-line"><span class="ln">19</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">consensus</span>(labels):</span></div><div class="code-line hl"><span class="ln">21</span><span class="lc">    top = <span class="tok-fn">max</span>(<span class="tok-fn">set</span>(labels), key=labels.count)</span></div><div class="code-line hl"><span class="ln">22</span><span class="lc">    <span class="tok-kw">return</span> top <span class="tok-kw">if</span> labels.<span class="tok-fn">count</span>(top) &gt; <span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-str">"neutral"</span>  <span class="tok-com"># 3-way tie -&gt; neutral</span></span></div><div class="code-line"><span class="ln">25</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">score</span>(df, col=<span class="tok-str">"text_en"</span>):</span></div><div class="code-line"><span class="ln">28</span><span class="lc">    vader, afinn = <span class="tok-fn">SentimentIntensityAnalyzer</span>(), <span class="tok-fn">Afinn</span>()</span></div><div class="code-line"><span class="ln">29</span><span class="lc">    df[<span class="tok-str">"vader"</span>] = df[col].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> t: vader.<span class="tok-fn">polarity_scores</span>(t)[<span class="tok-str">"compound"</span>])</span></div><div class="code-line"><span class="ln">30</span><span class="lc">    df[<span class="tok-str">"textblob"</span>] = df[col].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> t: <span class="tok-fn">TextBlob</span>(t).sentiment.polarity)</span></div><div class="code-line"><span class="ln">31</span><span class="lc">    df[<span class="tok-str">"afinn"</span>] = df[col].<span class="tok-fn">map</span>(afinn.score)</span></div><div class="code-line hl"><span class="ln">32</span><span class="lc">    <span class="tok-kw">for</span> m, cut <span class="tok-kw">in</span> [(<span class="tok-str">"vader"</span>, <span class="tok-num">0.05</span>), (<span class="tok-str">"textblob"</span>, <span class="tok-num">0.05</span>), (<span class="tok-str">"afinn"</span>, <span class="tok-num">1</span>)]:</span></div><div class="code-line"><span class="ln">33</span><span class="lc">        df[<span class="tok-str">f"{m}_label"</span>] = df[m].<span class="tok-fn">map</span>(<span class="tok-kw">lambda</span> s: <span class="tok-fn">to_label</span>(s, cut))</span></div><div class="code-line"><span class="ln">34</span><span class="lc">    df[<span class="tok-str">"label"</span>] = [<span class="tok-fn">consensus</span>(<span class="tok-fn">list</span>(r)) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> df[[<span class="tok-str">f"{m}_label"</span> <span class="tok-kw">for</span> m <span class="tok-kw">in</span> LEXICONS]].<span class="tok-fn">itertuples</span>(index=<span class="tok-kw">False</span>)]</span></div><div class="code-line"><span class="ln">35</span><span class="lc">    <span class="tok-kw">return</span> df</span></div></code></pre>
+        </div>
+
+        <div class="where-box">
+          <span class="where-label">Where to find it:</span>
+          <button class="loc-chip" type="button" data-copy="src/lexicon.py:12-48">src/lexicon.py:12-48</button>
+          <button class="loc-chip" type="button" data-copy="data/processed/lexicon_results.csv">data/processed/lexicon_results.csv</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/sentiment_distribution.png">results/figures/sentiment_distribution.png</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/lexicon_density_comparison.png">results/figures/lexicon_density_comparison.png</button>
+        </div>
+      </section>
+
+      <!-- SECTION 5: TASK 4 - MACHINE LEARNING -->
+      <section id="sec-task4" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 4 · Slides 6–7 · Supervised ML</span>
+            <h2>5. TF-IDF + Logistic Regression vs. Multinomial Naive Bayes</h2>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <div>
+            <div class="callout-title">Crucial Methodological Point (Always State This to Your Prof)</div>
+            <p>
+              We have <strong>no hand-labelled ground truth</strong>. The ML models are trained and tested on the Task 3 lexicon consensus labels (<span class="inline-code">80/20</span> stratified split: <strong>1,204 train / 301 test</strong>, <span class="inline-code">2,427</span> TF-IDF unigram+bigram features). Therefore, 66% accuracy measures <em>how well TF-IDF + ML imitates the lexicon vote</em> (vs. a 33% 3-class random baseline), not human judgement.
+            </p>
+          </div>
+        </div>
+
+        <div class="tab-row" id="mlTabs" role="tablist">
+          <button class="tab-btn active" type="button" data-model="LogisticRegression">Logistic Regression (Best · 66% Acc / 0.66 F1)</button>
+          <button class="tab-btn" type="button" data-model="NaiveBayes">Multinomial Naive Bayes (59% Acc / 0.58 F1)</button>
+        </div>
+
+        <div id="mlOutput" aria-live="polite"></div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>src/ml.py</span><span class="code-lines-badge">Lines 22–49 (TF-IDF, Train/Test Split &amp; Evaluation)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/ml.py:22-49">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">22</span><span class="lc"><span class="tok-kw">def</span> <span class="tok-fn">run</span>(df, col=<span class="tok-str">"text_en"</span>):</span></div><div class="code-line hl"><span class="ln">24</span><span class="lc">    Xtr, Xte, ytr, yte = <span class="tok-fn">train_test_split</span>(df[col], df.label, test_size=<span class="tok-num">0.2</span>, random_state=<span class="tok-num">42</span>, stratify=df.label)</span></div><div class="code-line hl"><span class="ln">25</span><span class="lc">    vec = <span class="tok-fn">TfidfVectorizer</span>(ngram_range=(<span class="tok-num">1</span>, <span class="tok-num">2</span>), min_df=<span class="tok-num">2</span>, stop_words=<span class="tok-str">"english"</span>)  <span class="tok-com"># 2,427 features</span></span></div><div class="code-line"><span class="ln">26</span><span class="lc">    A, B = vec.<span class="tok-fn">fit_transform</span>(Xtr), vec.<span class="tok-fn">transform</span>(Xte)</span></div><div class="code-line hl"><span class="ln">28</span><span class="lc">    <span class="tok-kw">for</span> name, model <span class="tok-kw">in</span> [(<span class="tok-str">"LogisticRegression"</span>, <span class="tok-fn">LogisticRegression</span>(max_iter=<span class="tok-num">1000</span>, class_weight=<span class="tok-str">"balanced"</span>)),</span></div><div class="code-line"><span class="ln">29</span><span class="lc">                        (<span class="tok-str">"NaiveBayes"</span>, <span class="tok-fn">MultinomialNB</span>())]:</span></div><div class="code-line"><span class="ln">30</span><span class="lc">        pred = model.<span class="tok-fn">fit</span>(A, ytr).<span class="tok-fn">predict</span>(B)</span></div><div class="code-line"><span class="ln">32</span><span class="lc">        metrics[name] = <span class="tok-fn">classification_report</span>(yte, pred, output_dict=<span class="tok-kw">True</span>, **kw)</span></div><div class="code-line"><span class="ln">43</span><span class="lc">    shutil.<span class="tok-fn">copy</span>(config.FIGURES / <span class="tok-str">f"confusion_matrix_{best[1]}.png"</span>, config.FIGURES / <span class="tok-str">"confusion_matrix.png"</span>)</span></div></code></pre>
+        </div>
+
+        <div class="where-box">
+          <span class="where-label">Where to find it:</span>
+          <button class="loc-chip" type="button" data-copy="src/ml.py:22-49">src/ml.py:22-49</button>
+          <button class="loc-chip" type="button" data-copy="results/ml_results.txt">results/ml_results.txt</button>
+          <button class="loc-chip" type="button" data-copy="results/ml_metrics.json">results/ml_metrics.json</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/confusion_matrix.png">results/figures/confusion_matrix.png</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/model_comparison_metrics.png">results/figures/model_comparison_metrics.png</button>
+        </div>
+      </section>
+
+      <!-- SECTION 6: TASK 5 - COMPARATIVE ANALYSIS -->
+      <section id="sec-task5" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 5 · Slides 8–9 · Comparative Analysis</span>
+            <h2>6. Platform Split, Topic Keywords &amp; Why Lexicons Differ from ML</h2>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.02rem; margin-bottom: 10px;">Sentiment Distribution by Social Media Platform</h3>
+        <div class="bar-row">
+          <div class="bar-head"><span>YouTube (n = 1,059) — Most Negative</span><span>35.0% Neg • 32.7% Neu • 32.3% Pos</span></div>
+          <div class="stacked-bar">
+            <div class="seg seg-neg" style="width: 35.0%;">35%</div>
+            <div class="seg seg-neu" style="width: 32.7%;">33%</div>
+            <div class="seg seg-pos" style="width: 32.3%;">32%</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Facebook (n = 343) — Least Negative, Most Neutral</span><span>12.2% Neg • 44.6% Neu • 43.1% Pos</span></div>
+          <div class="stacked-bar">
+            <div class="seg seg-neg" style="width: 12.2%;">12%</div>
+            <div class="seg seg-neu" style="width: 44.6%;">45%</div>
+            <div class="seg seg-pos" style="width: 43.1%;">43%</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Reddit (n = 103) — Most Positive (Small Sample)</span><span>25.2% Neg • 27.2% Neu • 47.6% Pos</span></div>
+          <div class="stacked-bar">
+            <div class="seg seg-neg" style="width: 25.2%;">25%</div>
+            <div class="seg seg-neu" style="width: 27.2%;">27%</div>
+            <div class="seg seg-pos" style="width: 47.6%;">48%</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 18px;">
+          <div class="mini-card">
+            <h3>Top Price Keywords (397 of 1,505 Matched)</h3>
+            <p style="margin-bottom: 10px;">
+              <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collect.py:90-101</span>) blanks out false default <span class="inline-code">'bilihin'</span> tags if the word is not actually in the comment, leaving <strong>397</strong> verified keyword matches:
+            </p>
+            <div class="kw-bar-wrap"><span class="kw-name">inflation</span><div class="kw-track"><div class="kw-fill" style="width: 100%;"></div></div><span class="kw-val">126</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">food</span><div class="kw-track"><div class="kw-fill" style="width: 38%;"></div></div><span class="kw-val">48</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">oil</span><div class="kw-track"><div class="kw-fill" style="width: 17.5%;"></div></div><span class="kw-val">22</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">rent</span><div class="kw-track"><div class="kw-fill" style="width: 17.5%;"></div></div><span class="kw-val">22</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">prices</span><div class="kw-track"><div class="kw-fill" style="width: 16%;"></div></div><span class="kw-val">20</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">tax</span><div class="kw-track"><div class="kw-fill" style="width: 16%;"></div></div><span class="kw-val">20</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">price</span><div class="kw-track"><div class="kw-fill" style="width: 13.5%;"></div></div><span class="kw-val">17</span></div>
+            <div class="kw-bar-wrap"><span class="kw-name">economy</span><div class="kw-track"><div class="kw-fill" style="width: 11%;"></div></div><span class="kw-val">14</span></div>
+          </div>
+
+          <div class="mini-card">
+            <h3>4 Reasons Lexicons &amp; ML Differ (<span class="inline-code">analysis.md:37-52</span>)</h3>
+            <ul>
+              <li><strong>Different Information:</strong> Lexicons sum fixed dictionary words; TF-IDF + ML learns domain unigrams/bigrams (politicians, places, untranslated Tagalog).</li>
+              <li><strong>Lexicon Disagreement Ceiling:</strong> All 3 lexicons agree on only <strong>47.6%</strong> of comments—capping how high any ML imitator can score.</li>
+              <li><strong>Translation &amp; Code-Switching:</strong> 383 changed, yet partial Taglish slips past Google Translate and scores 0 in English lexicons.</li>
+              <li><strong>Sarcasm &amp; Video Reactions:</strong> Jokes, praise for a YouTuber, and irony score positive on surface words.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="where-box">
+          <span class="where-label">Where to find it:</span>
+          <button class="loc-chip" type="button" data-copy="results/analysis.md:1-96">results/analysis.md</button>
+          <button class="loc-chip" type="button" data-copy="src/collect.py:90-101">src/collect.py:90-101 (sync_sheet)</button>
+          <button class="loc-chip" type="button" data-copy="src/visualize_more.py:29-91">src/visualize_more.py:29-91</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/platform_sentiment_breakdown.png">results/figures/platform_sentiment_breakdown.png</button>
+          <button class="loc-chip" type="button" data-copy="results/figures/keyword_sentiment_analysis.png">results/figures/keyword_sentiment_analysis.png</button>
+        </div>
+      </section>
+
+      <!-- SECTION 7: TASK 6 - DECK, CONCLUSION & AFFECTIVE COMPUTING -->
+      <section id="sec-task6" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Task 6 · Slides 10–11 · Conclusion &amp; Automation</span>
+            <h2>7. Automated PowerPoint Deck &amp; Affective Computing Synthesis</h2>
+          </div>
+        </div>
+
+        <p>
+          Nothing on our 11 presentation slides is typed by hand. <span class="inline-code">src/deck.py</span> reads <span class="inline-code">lexicon_results.csv</span>, <span class="inline-code">ml_metrics.json</span>, <span class="inline-code">raw_comments.csv</span>, and <span class="inline-code">comments_sheet.csv</span> at build time, computes every percentage and count dynamically, embeds the generated PNG figures, and saves <span class="inline-code">results/Sentiment_Analysis_Inflation.pptx</span>.
+        </p>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h3>Relation to Affective Computing (Picard, 1997)</h3>
+            <ul>
+              <li><strong>Fast Affective Signal:</strong> Public comment streams reveal economic anxiety far faster than quarterly surveys.</li>
+              <li><strong>Polarity &ne; Emotion:</strong> 3-class sentiment hides distinct affective states like <em>anger, fear, resignation, and dark humor</em>.</li>
+              <li><strong>Future Enhancements:</strong> Transformer-based Tagalog/multilingual encoders (<span class="inline-code">RoBERTa-Tagalog</span>), human-annotated gold labels, and fine-grained emotion classification.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h3>5 Honest Limitations (Ready for Defense)</h3>
+            <ul>
+              <li>No human-annotated ground truth labels (ML scores lexicon imitation).</li>
+              <li>One YouTube video supplies <strong>45.1%</strong> (679/1,505) of comments; many reply to the video rather than inflation.</li>
+              <li>Machine translation noise on Taglish and slang.</li>
+              <li>Relative timestamps ("3 weeks ago") give approximate dates.</li>
+              <li>Dataset gathered with unofficial scrapers (documented in <span class="inline-code">README.md</span>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-loc"><span>src/deck.py</span><span class="code-lines-badge">Lines 27–41 (Dynamic Slide Metrics)</span></span>
+            <button class="copy-btn" type="button" data-copy="src/deck.py:27-41">Copy path</button>
+          </div>
+          <pre class="code-pre"><code><div class="code-line"><span class="ln">27</span><span class="lc">    <span class="tok-com"># every number on the slides is computed here, nothing is typed in by hand</span></span></div><div class="code-line"><span class="ln">30</span><span class="lc">    mm = json.<span class="tok-fn">loads</span>(config.ML_METRICS.<span class="tok-fn">read_text</span>())</span></div><div class="code-line"><span class="ln">31</span><span class="lc">    lr, nb = mm[<span class="tok-str">"models"</span>][<span class="tok-str">"LogisticRegression"</span>], mm[<span class="tok-str">"models"</span>][<span class="tok-str">"NaiveBayes"</span>]</span></div><div class="code-line"><span class="ln">35</span><span class="lc">    top_src = df.source_post.<span class="tok-fn">value_counts</span>(normalize=<span class="tok-kw">True</span>).iloc[<span class="tok-num">0</span>]   <span class="tok-com"># 45.1%</span></span></div><div class="code-line hl"><span class="ln">39</span><span class="lc">    n_changed = <span class="tok-fn">int</span>((df.text != df.text_en).<span class="tok-fn">sum</span>())                 <span class="tok-com"># 383</span></span></div><div class="code-line"><span class="ln">40</span><span class="lc">    lang_of = sheet.<span class="tok-fn">drop_duplicates</span>(<span class="tok-str">"Comment Text"</span>).<span class="tok-fn">set_index</span>(<span class="tok-str">"Comment Text"</span>)[<span class="tok-str">"Language"</span>]</span></div><div class="code-line"><span class="ln">41</span><span class="lc">    lang_txt = <span class="tok-str">", "</span>.<span class="tok-fn">join</span>(<span class="tok-str">f"{k} ({v:,})"</span> <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> df.text.<span class="tok-fn">map</span>(lang_of).<span class="tok-fn">value_counts</span>().<span class="tok-fn">items</span>())</span></div></code></pre>
+        </div>
+      </section>
+
+      <!-- SECTION 8: FULL REPOSITORY FILE MAP -->
+      <section id="sec-files" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Complete Code &amp; Output Locator</span>
+            <h2>8. Full Repository Map &amp; Live Demo Commands</h2>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="fileTable">
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>File &amp; Lines</th>
+                <th>Key Symbols</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-search="cli entry analyze scrape import-sheet deck main.py">
+                <td>CLI</td>
+                <td><button class="loc-chip" type="button" data-copy="main.py:11-50">main.py : L11–L50</button></td>
+                <td><span class="inline-code">analyze()</span>, <span class="inline-code">main()</span></td>
+                <td>Runs <span class="inline-code">scrape</span>, <span class="inline-code">import-sheet</span>, <span class="inline-code">analyze</span>, <span class="inline-code">deck</span></td>
+              </tr>
+              <tr data-search="config paths constants labels secrets">
+                <td>Config</td>
+                <td><button class="loc-chip" type="button" data-copy="src/config.py:7-59">src/config.py : L7–L59</button></td>
+                <td><span class="inline-code">LABELS</span>, <span class="inline-code">secret()</span></td>
+                <td>Central file paths, constants, env key loader</td>
+              </tr>
+              <tr data-search="task 1 collect import-sheet sync_sheet handles">
+                <td>Task 1</td>
+                <td><button class="loc-chip" type="button" data-copy="src/collect.py:14-101">src/collect.py : L14–L101</button></td>
+                <td><span class="inline-code">run()</span>, <span class="inline-code">import_sheet()</span>, <span class="inline-code">sync_sheet()</span></td>
+                <td>Routes scrapers, strips <span class="inline-code">@handles</span>, caches sheet translations, syncs labels</td>
+              </tr>
+              <tr data-search="task 1 youtube reddit facebook scraper api playwright">
+                <td>Task 1</td>
+                <td><button class="loc-chip" type="button" data-copy="src/youtube.py:16-30">src/youtube.py</button> / <button class="loc-chip" type="button" data-copy="src/reddit.py:9-21">reddit.py</button> / <button class="loc-chip" type="button" data-copy="src/scraper.py:21-128">scraper.py</button></td>
+                <td><span class="inline-code">fetch()</span>, <span class="inline-code">fb_cookies()</span></td>
+                <td>Official YT/Reddit APIs + privacy-hardened Facebook Playwright collector</td>
+              </tr>
+              <tr data-search="task 1 2 fill_sheet language detection detect_language html unescape">
+                <td>Task 1–2</td>
+                <td><button class="loc-chip" type="button" data-copy="src/fill_sheet.py:27-81">src/fill_sheet.py : L27–L81</button></td>
+                <td><span class="inline-code">detect_language()</span>, <span class="inline-code">html.unescape()</span></td>
+                <td>Tags English/Tagalog/Taglish/Cebuano and decodes page title HTML entities</td>
+              </tr>
+              <tr data-search="task 2 translate google translate cache official free">
+                <td>Task 2</td>
+                <td><button class="loc-chip" type="button" data-copy="src/translate.py:10-65">src/translate.py : L10–L65</button></td>
+                <td><span class="inline-code">translate_all()</span></td>
+                <td>Reads <span class="inline-code">translations.json</span>; throttled fallback; aborts on failure</td>
+              </tr>
+              <tr data-search="task 2 preprocess clean load_raw nltk tokenize stopwords lemmatize">
+                <td>Task 2</td>
+                <td><button class="loc-chip" type="button" data-copy="src/preprocess.py:12-41">src/preprocess.py : L12–L41</button></td>
+                <td><span class="inline-code">clean()</span>, <span class="inline-code">load_raw()</span></td>
+                <td>Dedup + min-len filter; lowercase, regex strip, NLTK tokenize/stopwords/lemmatize</td>
+              </tr>
+              <tr data-search="task 3 lexicon vader textblob afinn consensus">
+                <td>Task 3</td>
+                <td><button class="loc-chip" type="button" data-copy="src/lexicon.py:12-48">src/lexicon.py : L12–L48</button></td>
+                <td><span class="inline-code">score()</span>, <span class="inline-code">consensus()</span></td>
+                <td>3-lexicon scoring on <span class="inline-code">text_en</span>, majority voting, distribution chart</td>
+              </tr>
+              <tr data-search="task 4 ml tfidf logistic regression naive bayes confusion matrix">
+                <td>Task 4</td>
+                <td><button class="loc-chip" type="button" data-copy="src/ml.py:22-49">src/ml.py : L22–L49</button></td>
+                <td><span class="inline-code">run()</span></td>
+                <td>80/20 split, TF-IDF (2,427 features), LR vs NB metrics &amp; confusion matrices</td>
+              </tr>
+              <tr data-search="task 5 6 visualize charts deck pptx analysis.md lab submission">
+                <td>Tasks 5–6</td>
+                <td><button class="loc-chip" type="button" data-copy="src/visualize_more.py:23-157">src/visualize_more.py</button> &amp; <button class="loc-chip" type="button" data-copy="src/deck.py:14-231">src/deck.py</button></td>
+                <td><span class="inline-code">plot_all()</span>, <span class="inline-code">build()</span></td>
+                <td>6 PNG figures + 11-slide <span class="inline-code">Sentiment_Analysis_Inflation.pptx</span></td>
+              </tr>
+              <tr data-search="tests unit test_basic test_clean test_labels test_cookies">
+                <td>Tests</td>
+                <td><button class="loc-chip" type="button" data-copy="tests/test_basic.py:1-33">tests/test_basic.py : L1–L33</button></td>
+                <td><span class="inline-code">test_clean()</span>, <span class="inline-code">test_labels()</span></td>
+                <td>Unit tests for cleaning, majority consensus, and FB cookie domain isolation</td>
+              </tr>
+              <tr data-search="results data outputs csv json txt md pptx figures">
+                <td>Outputs</td>
+                <td><button class="loc-chip" type="button" data-copy="results/analysis.md">results/analysis.md</button> &amp; <button class="loc-chip" type="button" data-copy="results/LAB_SUBMISSION.md">LAB_SUBMISSION.md</button></td>
+                <td>Deliverables</td>
+                <td><span class="inline-code">ml_results.txt</span>, <span class="inline-code">ml_metrics.json</span>, <span class="inline-code">cleaned_comments.csv</span>, <span class="inline-code">lexicon_results.csv</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <div class="cmd-desc">Run unit tests (cleaning, voting, cookie filter)</div>
+            <div class="cmd-line">.\.venv\Scripts\python -m tests.test_basic</div>
+            <button class="copy-btn" type="button" data-copy=".\.venv\Scripts\python -m tests.test_basic">Copy command</button>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-desc">Import sheet, strip @handles &amp; cache translations</div>
+            <div class="cmd-line">.\.venv\Scripts\python main.py import-sheet</div>
+            <button class="copy-btn" type="button" data-copy=".\.venv\Scripts\python main.py import-sheet">Copy command</button>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-desc">Run full analysis (Tasks 2–4 + all PNG charts)</div>
+            <div class="cmd-line">.\.venv\Scripts\python main.py analyze</div>
+            <button class="copy-btn" type="button" data-copy=".\.venv\Scripts\python main.py analyze">Copy command</button>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-desc">Rebuild 11-slide PowerPoint presentation</div>
+            <div class="cmd-line">.\.venv\Scripts\python main.py deck --section "CS413"</div>
+            <button class="copy-btn" type="button" data-copy=".\.venv\Scripts\python main.py deck --section &quot;CS413&quot;">Copy command</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: 12 PROFESSOR Q&A DEFENSE CARDS -->
+      <section id="sec-qa" class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Complete Defense Prep</span>
+            <h2>9. 12 Professor Questions &amp; Code-Cited Answers</h2>
+          </div>
+        </div>
+
+        <div class="qa-list" id="qaList">
+          <div class="qa-item open">
+            <button class="qa-btn" type="button" aria-expanded="true">
+              <span>Q1: Is 66% ML accuracy good or bad—and does it measure real-world human accuracy?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              It measures <strong>imitation of the lexicon majority vote</strong>, not human judgement, because we have no hand-labelled gold set (<span class="inline-code">src/ml.py:3-4</span>). Compared to a 33% 3-class random baseline, 66% shows Logistic Regression learned the lexicons' word/bigram patterns, while the remaining gap comes from lexicon disagreement (52.4% non-unanimous) and domain words outside the lexicons.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q2: Why do VADER and AFINN both have 86.4% agreement while TextBlob has 68.2%?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              First, agreement numbers are inflated because each lexicon is one of the 3 voters forming the consensus (<span class="inline-code">src/ml.py:45</span>). TextBlob is the conservative outlier—calling 40.5% of comments neutral and only 20.3% negative—so VADER and AFINN frequently outvote it 2-to-1.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q3: Why did Logistic Regression (0.66 macro-F1) beat Multinomial Naive Bayes (0.58)?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              Logistic Regression uses <span class="inline-code">class_weight="balanced"</span> (<span class="inline-code">src/ml.py:28</span>) and discriminative feature weights, achieving balanced F1 across negative (0.62), neutral (0.68), and positive (0.67). Naive Bayes assumes feature independence and leans heavily on the largest class (positive recall 76%), misclassifying <strong>46 out of 105 neutral comments</strong> as positive (neutral recall only 48%).
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q4: Inflation is bad news—why is Positive (35.8%) higher than Negative (29.2%)?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              "Positive" reflects <em>positive wording</em>, not approval of inflation (<span class="inline-code">results/analysis.md:71-73</span>). Sarcastic lines (like praising corrupt officials), dark humor, and comments praising a YouTuber's video—especially since one YouTube video supplies 45.1% of the dataset—get positive lexicon scores. Real frustration is higher than 29%.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q5: Why did 383 comments change in translation when only 329 were tagged Tagalog/Taglish/Cebuano?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              <span class="inline-code">detect_language()</span> (<span class="inline-code">src/fill_sheet.py:47-64</span>) defaults to English unless enough Tagalog or Cebuano markers appear. Short Tagalog comments without those keywords fell into English, but Google Translate ran on all 1,505 comments (<span class="inline-code">auto &rarr; en</span>) and caught those extra 54+ comments.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q6: Why do VADER and ML score <span class="inline-code">text_en</span> instead of the <span class="inline-code">cleaned</span> column?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              Intentionally documented in <span class="inline-code">src/lexicon.py:26-27</span>: VADER relies on uppercase letters and punctuation (<span class="inline-code">!</span>) for intensity, and <span class="inline-code">TfidfVectorizer</span> in <span class="inline-code">src/ml.py:25</span> handles its own lowercasing, tokenization, and English stopword removal. <span class="inline-code">cleaned_comments.csv</span> preserves all three (<span class="inline-code">text</span>, <span class="inline-code">text_en</span>, <span class="inline-code">cleaned</span>).
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q7: How did you protect user privacy during scraping?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              Public posts only; read-only; no usernames, profile URLs, or photos are stored. <span class="inline-code">collect.import_sheet()</span> stripped <span class="inline-code">@handles</span> from 169 comments (<span class="inline-code">src/collect.py:50,59</span>), <span class="inline-code">EXTRACT_JS</span> deletes <span class="inline-code">&lt;a&gt;</span> tags in the DOM (<span class="inline-code">src/scraper.py:32</span>), and <span class="inline-code">fb_cookies()</span> isolates <span class="inline-code">.facebook.com</span> cookies (verified in <span class="inline-code">tests/test_basic.py:20-26</span>).
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q8: Why are there both official API scripts (<span class="inline-code">youtube.py</span>, <span class="inline-code">reddit.py</span>) and <span class="inline-code">fill_sheet.py</span>?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              As documented in <span class="inline-code">README.md:99</span> and <span class="inline-code">docs/NAVIGATION.md:89-98</span>, the actual dataset was collected using <span class="inline-code">youtube-comment-downloader</span> and Playwright scripts (<span class="inline-code">fill_sheet.py</span> / <span class="inline-code">master_scrape.py</span>), while <span class="inline-code">main.py scrape</span> provides a clean official-API path (YouTube Data API v3 + PRAW) when keys are supplied in <span class="inline-code">secrets/.env</span>.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q9: Why does <span class="inline-code">sync_sheet()</span> blank out some rows' <span class="inline-code">Keyword Matched</span> values?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              The early scraper scripts defaulted <span class="inline-code">extract_keyword()</span> to <span class="inline-code">"bilihin"</span> whenever no keyword matched (<span class="inline-code">src/fill_sheet.py:71</span>). <span class="inline-code">collect.sync_sheet()</span> (<span class="inline-code">src/collect.py:99-100</span>) clears any keyword not genuinely present in the text so the keyword chart (<span class="inline-code">397</span> matches) is 100% honest.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q10: What safeguards prevent broken translations from corrupting sentiment scores?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              Both <span class="inline-code">import_sheet()</span> (<span class="inline-code">src/collect.py:66-83</span>) and <span class="inline-code">translate_all()</span> (<span class="inline-code">src/translate.py:61-64</span>) fail loudly with <span class="inline-code">SystemExit</span> if any cell has <span class="inline-code">#ERROR</span>, <span class="inline-code">Loading...</span>, or a Google rate-limit failure—never scoring untranslated text silently.
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q11: Why Lemmatization instead of Stemming, and why English stopwords only?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              <span class="inline-code">WordNetLemmatizer</span> returns real dictionary words (<em>issues &rarr; issue</em>, <em>pesos &rarr; peso</em>) rather than chopped stems (<em>issu</em>). English stopwords suffice because <span class="inline-code">clean()</span> runs <em>after</em> Google Translate (<span class="inline-code">main.py:14-15</span>), so Tagalog fillers are already translated into English stopwords (<span class="inline-code">src/preprocess.py:21</span>).
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-btn" type="button" aria-expanded="false">
+              <span>Q12: How does this relate to Affective Computing, and what is the next step?</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="qa-body">
+              Affective computing enables systems to recognize and interpret human emotion from behavioral signals like text (Picard, 1997). However, 3-class English polarity misses Filipino sarcasm, Taglish nuance, and specific emotions (anger vs. anxiety vs. humor). Next steps are human-annotated Philippine datasets and multilingual transformers like <strong>RoBERTa-Tagalog</strong>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Interactive Lexicon Voter Explorer (real rows from data/processed/lexicon_results.csv) */
+      var VOTERS = [
+        {
+          id: "neg",
+          label: "Unanimous Negative (Tagalog)",
+          platform: "YouTube",
+          raw: "pano daming currupt..mga officials mga politicians iba mga bobo pa pero yumayaman ang mga gago.",
+          en: "How many corrupt officials, politicians, and other stupid people are there, but the stupid ones are getting rich.",
+          vader: { score: "-0.226", lbl: "negative" },
+          tb:    { score: "-0.225", lbl: "negative" },
+          afinn: { score: "-5.0",   lbl: "negative" },
+          final: "negative",
+          note: "Translation exposed words like 'corrupt' and 'stupid' so all 3 lexicons agreed on Negative."
+        },
+        {
+          id: "sarcasm",
+          label: "Sarcasm Trap (All 3 Fooled)",
+          platform: "YouTube",
+          raw: "AND THEY HAVE THE NERVE TO SHOW OFF SAYING THEY ARE BETTER THAN OTHER COUNTRIES.",
+          en: "AND THEY HAVE THE NERVE TO SHOW OFF SAYING THEY ARE BETTER THAN OTHER COUNTRIES.",
+          vader: { score: "+0.440", lbl: "positive" },
+          tb:    { score: "+0.188", lbl: "positive" },
+          afinn: { score: "+2.0",   lbl: "positive" },
+          final: "positive",
+          note: "Proves a key limitation: surface words like 'BETTER' give +0.44 in VADER even though the comment is critical/sarcastic."
+        },
+        {
+          id: "majority",
+          label: "2-vs-1 Majority Neutral",
+          platform: "YouTube",
+          raw: "Permission to use for our school project po",
+          en: "Permission to use for our school project po",
+          vader: { score: "-0.557", lbl: "negative" },
+          tb:    { score: "0.000",  lbl: "neutral" },
+          afinn: { score: "0.0",    lbl: "neutral" },
+          final: "neutral",
+          note: "VADER misfired (-0.557), but TextBlob and AFINN voted Neutral, so consensus() rescued the true Neutral label (2-to-1)."
+        },
+        {
+          id: "disagree",
+          label: "3-Way Tie -> Neutral",
+          platform: "YouTube",
+          raw: "Told you ..Lockdowns have a delayed effect .No country in the world was locked down like the Philippines..",
+          en: "Told you ..Lockdowns have a delayed effect .No country in the world was locked down like the Philippines..",
+          vader: { score: "+0.153", lbl: "positive" },
+          tb:    { score: "-0.156", lbl: "negative" },
+          afinn: { score: "0.0",    lbl: "neutral" },
+          final: "neutral",
+          note: "Represents the 6.6% where all 3 lexicons disagree (1 Pos, 1 Neg, 1 Neu). consensus() breaks ties to Neutral."
+        }
+      ];
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function badgeClass(lbl) {
+        return lbl === "positive" ? "b-pos" : lbl === "negative" ? "b-neg" : "b-neu";
+      }
+
+      var voterTabs = document.getElementById("voterTabs");
+      var voterOut = document.getElementById("voterOutput");
+
+      function renderVoter(id) {
+        var v = VOTERS.filter(function (x) { return x.id === id; })[0] || VOTERS[0];
+        Array.prototype.forEach.call(voterTabs.children, function (b) {
+          b.classList.toggle("active", b.dataset.id === v.id);
+        });
+        voterOut.innerHTML =
+          '<div class="voter-quote"><strong>Raw (' + esc(v.platform) + '):</strong> ' + esc(v.raw) +
+          (v.raw !== v.en ? '<br><strong>Translated (text_en):</strong> ' + esc(v.en) : '') + '</div>' +
+          '<div class="grid-4" style="margin:10px 0;">' +
+            '<div class="mini-card"><h3>VADER</h3><p>Score: <strong>' + v.vader.score + '</strong></p><p style="margin-top:6px;"><span class="badge ' + badgeClass(v.vader.lbl) + '">' + v.vader.lbl + '</span></p></div>' +
+            '<div class="mini-card"><h3>TextBlob</h3><p>Score: <strong>' + v.tb.score + '</strong></p><p style="margin-top:6px;"><span class="badge ' + badgeClass(v.tb.lbl) + '">' + v.tb.lbl + '</span></p></div>' +
+            '<div class="mini-card"><h3>AFINN</h3><p>Score: <strong>' + v.afinn.score + '</strong></p><p style="margin-top:6px;"><span class="badge ' + badgeClass(v.afinn.lbl) + '">' + v.afinn.lbl + '</span></p></div>' +
+            '<div class="mini-card" style="background:#FFFFFF; border-color:var(--navy);"><h3>Consensus Vote</h3><p>2-of-3 / Tie-break</p><p style="margin-top:6px;"><span class="badge ' + badgeClass(v.final) + '">' + v.final + '</span></p></div>' +
+          '</div>' +
+          '<p style="margin:0; font-size:0.88rem; color:var(--muted);"><strong>Takeaway:</strong> ' + esc(v.note) + '</p>';
+      }
+
+      VOTERS.forEach(function (v, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab-btn" + (idx === 0 ? " active" : "");
+        b.dataset.id = v.id;
+        b.textContent = v.label;
+        b.addEventListener("click", function () { renderVoter(v.id); });
+        voterTabs.appendChild(b);
+      });
+      renderVoter(VOTERS[0].id);
+
+      /* 2. Interactive ML Metrics & Confusion Matrix Switcher (exact numbers from results/ml_metrics.json) */
+      var ML_DATA = {
+        LogisticRegression: {
+          title: "Logistic Regression (Best Model)",
+          params: "TfidfVectorizer(ngram_range=(1,2), min_df=2, stop_words='english') -> 2,427 features | class_weight='balanced'",
+          acc: "66% (66.1%)", macroF1: "0.66", macroP: "0.66", macroR: "0.66",
+          classes: [
+            { name: "negative", p: "0.63", r: "0.61", f1: "0.62", sup: 88 },
+            { name: "neutral",  p: "0.66", r: "0.71", f1: "0.68", sup: 105 },
+            { name: "positive", p: "0.69", r: "0.65", f1: "0.67", sup: 108 }
+          ],
+          cm: [[54, 16, 18], [17, 75, 13], [15, 23, 70]],
+          insight: "Balanced class weights produce even performance across all three sentiments (0.62 / 0.68 / 0.67 F1) with 199 of 301 test comments matched correctly."
+        },
+        NaiveBayes: {
+          title: "Multinomial Naive Bayes",
+          params: "TfidfVectorizer(ngram_range=(1,2), min_df=2, stop_words='english') -> 2,427 features | default priors",
+          acc: "59% (58.8%)", macroF1: "0.58", macroP: "0.61", macroR: "0.58",
+          classes: [
+            { name: "negative", p: "0.68", r: "0.51", f1: "0.58", sup: 88 },
+            { name: "neutral",  p: "0.62", r: "0.48", f1: "0.54", sup: 105 },
+            { name: "positive", p: "0.53", r: "0.76", f1: "0.63", sup: 108 }
+          ],
+          cm: [[45, 17, 26], [9, 50, 46], [12, 14, 82]],
+          insight: "Uneven predictions: high recall on Positive (76%) comes at the cost of Neutral (48% recall) and Negative (51% recall) — notably mispredicting 46 Neutral comments as Positive."
+        }
+      };
+
+      var mlTabs = document.getElementById("mlTabs");
+      var mlOut = document.getElementById("mlOutput");
+
+      function renderML(name) {
+        var m = ML_DATA[name];
+        Array.prototype.forEach.call(mlTabs.querySelectorAll(".tab-btn"), function (b) {
+          b.classList.toggle("active", b.dataset.model === name);
+        });
+        var rowsHtml = m.classes.map(function (c) {
+          return '<tr><td><strong>' + c.name + '</strong></td><td>' + c.p + '</td><td>' + c.r + '</td><td><strong>' + c.f1 + '</strong></td><td>' + c.sup + '</td></tr>';
+        }).join("");
+
+        var labels = ["Negative", "Neutral", "Positive"];
+        var cmRows = m.cm.map(function (r, i) {
+          var cells = r.map(function (val, j) {
+            var cls = (i === j) ? "cm-cell-diag" : (val >= 40 ? "cm-cell-warn" : "cm-cell-off");
+            return '<td class="' + cls + '">' + val + '</td>';
+          }).join("");
+          return '<tr><th>True ' + labels[i] + '</th>' + cells + '</tr>';
+        }).join("");
+
+        mlOut.innerHTML =
+          '<div class="grid-4">' +
+            '<div class="kpi-card"><div class="kpi-num">' + m.acc + '</div><div class="kpi-label">Accuracy</div><div class="kpi-sub">301 test comments</div></div>' +
+            '<div class="kpi-card"><div class="kpi-num">' + m.macroF1 + '</div><div class="kpi-label">Macro F1</div><div class="kpi-sub">Equal weight per class</div></div>' +
+            '<div class="kpi-card"><div class="kpi-num">' + m.macroP + '</div><div class="kpi-label">Macro Precision</div><div class="kpi-sub">1,204 train rows</div></div>' +
+            '<div class="kpi-card"><div class="kpi-num">' + m.macroR + '</div><div class="kpi-label">Macro Recall</div><div class="kpi-sub">2,427 TF-IDF terms</div></div>' +
+          '</div>' +
+          '<p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"><strong>Config:</strong> <span class="inline-code">' + esc(m.params) + '</span></p>' +
+          '<div class="cm-layout">' +
+            '<div>' +
+              '<h4 style="font-size:0.9rem; margin-bottom:8px;">Per-Class Classification Report</h4>' +
+              '<div class="table-wrap" style="margin:0;"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+            '</div>' +
+            '<div>' +
+              '<h4 style="font-size:0.9rem; margin-bottom:8px;">Test Set Confusion Matrix (n = 301)</h4>' +
+              '<table class="cm-table"><thead><tr><th>Actual \\ Pred</th><th>Neg</th><th>Neu</th><th>Pos</th></tr></thead><tbody>' + cmRows + '</tbody></table>' +
+            '</div>' +
+          '</div>' +
+          '<p style="margin:12px 0 0; font-size:0.88rem; color:var(--text);"><strong>Why this happens:</strong> ' + esc(m.insight) + '</p>';
+      }
+
+      Array.prototype.forEach.call(mlTabs.querySelectorAll(".tab-btn"), function (b) {
+        b.addEventListener("click", function () { renderML(b.dataset.model); });
+      });
+      renderML("LogisticRegression");
+
+      /* 3. Copy Path / Command Buttons */
+      function copyText(text, btn) {
+        var orig = btn.textContent;
+        function done() {
+          btn.classList.add("copied");
+          btn.textContent = "Copied!";
+          setTimeout(function () {
+            btn.classList.remove("copied");
+            btn.textContent = orig;
+          }, 1400);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (el) {
+        el.addEventListener("click", function () {
+          copyText(el.getAttribute("data-copy"), el);
+        });
+      });
+
+      /* 4. Q&A Accordions */
+      Array.prototype.forEach.call(document.querySelectorAll(".qa-btn"), function (btn) {
+        btn.addEventListener("click", function () {
+          var item = btn.parentElement;
+          var isOpen = item.classList.toggle("open");
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+      });
+
+      /* 5. Global Search (Filters Repo File Map & 12 Q&A Cards) */
+      var searchInput = document.getElementById("quickSearch");
+      var clearBtn = document.getElementById("clearSearch");
+      var statusEl = document.getElementById("searchStatus");
+      var fileRows = Array.prototype.slice.call(document.querySelectorAll("#fileTable tbody tr"));
+      var qaItems = Array.prototype.slice.call(document.querySelectorAll("#qaList .qa-item"));
+
+      function applyFilter() {
+        var q = searchInput.value.trim().toLowerCase();
+        clearBtn.classList.toggle("visible", q.length > 0);
+        var shownRows = 0;
+        var shownQa = 0;
+
+        fileRows.forEach(function (tr) {
+          var hay = (tr.textContent + " " + (tr.getAttribute("data-search") || "")).toLowerCase();
+          var match = !q || hay.indexOf(q) !== -1;
+          tr.classList.toggle("is-hidden", !match);
+          if (match) shownRows++;
+        });
+
+        qaItems.forEach(function (item) {
+          var match = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+          item.classList.toggle("is-hidden", !match);
+          if (match) {
+            shownQa++;
+            if (q) {
+              item.classList.add("open");
+              item.querySelector(".qa-btn").setAttribute("aria-expanded", "true");
+            }
+          }
+        });
+
+        statusEl.textContent = q ? ("Showing " + shownRows + " file row(s) & " + shownQa + " Q&A match(es)") : "";
+      }
+
+      searchInput.addEventListener("input", applyFilter);
+      clearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        applyFilter();
+        searchInput.focus();
+      });
+
+      /* 6. Active Sidebar Link on Scroll */
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll("#navList .nav-link"));
+      var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+      if ("IntersectionObserver" in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = "#" + entry.target.id;
+              navLinks.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === id); });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(function (sec) { obs.observe(sec); });
+      }
+    })();
+  </script>
+</body>
+</html>
